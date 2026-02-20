@@ -1,0 +1,739 @@
+{
+    "name":  "Daily Morning Summary (Delegation Links + Listener)",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 30 5 * * 1-5"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "name":  "Schedule Trigger",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       592,
+                                       1904
+                                   ],
+                      "id":  "a75337c3-8a49-45cd-99b2-0f333dba8ff8"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "YOUR_WORK_EMAIL@yourdomain.com"
+                                                      },
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "timeMin":  "={{ $now.setZone(\u0027YOUR_TIMEZONE\u0027).startOf(\u0027day\u0027).toISO() }}",
+                                                         "timeMax":  "={{ $now.setZone(\u0027YOUR_TIMEZONE\u0027).plus({ days: 2 }).startOf(\u0027day\u0027).toISO() }}",
+                                                         "singleEvents":  true,
+                                                         "orderBy":  "startTime"
+                                                     }
+                                     },
+                      "name":  "Get Work Calendar",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       816,
+                                       1616
+                                   ],
+                      "id":  "f4bb6f22-b46b-4cd4-bde9-ee6f5462801b",
+                      "credentials":  {
+                                          "googleCalendarOAuth2Api":  {
+                                                                          "id":  "YOUR_CREDENTIAL_ID",
+                                                                          "name":  "Work Calendar"
+                                                                      }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "YOUR_FAMILY_CALENDAR_ID@group.calendar.google.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "Family"
+                                                      },
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "timeMin":  "={{ $now.setZone(\u0027YOUR_TIMEZONE\u0027).startOf(\u0027day\u0027).toISO() }}",
+                                                         "timeMax":  "={{ $now.setZone(\u0027YOUR_TIMEZONE\u0027).plus({ days: 7 }).startOf(\u0027day\u0027).toISO() }}",
+                                                         "singleEvents":  true,
+                                                         "orderBy":  "startTime"
+                                                     }
+                                     },
+                      "name":  "Get Family Calendar",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       816,
+                                       2000
+                                   ],
+                      "id":  "dd3fac29-6d4e-4b20-82bd-adec7b00c7da",
+                      "credentials":  {
+                                          "googleCalendarOAuth2Api":  {
+                                                                          "id":  "YOUR_CREDENTIAL_ID",
+                                                                          "name":  "Your Name\u0027s Personal Calendar"
+                                                                      }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "filters":  {
+                                                         "q":  "from:(otter.ai OR meet.google.com OR zoom.us OR fireflies.ai OR fathom) OR subject:(meeting notes OR transcript OR meeting summary) after:{{ $now.minus({days: 1}).toFormat(\u0027yyyy/MM/dd\u0027) }}"
+                                                     }
+                                     },
+                      "name":  "Get Meeting Notes",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       816,
+                                       2384
+                                   ],
+                      "id":  "54be2f5f-66c4-4b09-8e26-d087f9b372a5",
+                      "webhookId":  "8601569a-cbf0-4bac-a6eb-3e4a634c35d0",
+                      "credentials":  {
+                                          "gmailOAuth2":  {
+                                                              "id":  "YOUR_CREDENTIAL_ID",
+                                                              "name":  "Your Name\u0027s Work Gmail"
+                                                          }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "filters":  {
+                                                         "q":  "newer_than:3d -in:spam -in:trash (category:primary OR category:updates OR category:personal) (to:YOUR_WORK_EMAIL@yourdomain.com OR cc:YOUR_WORK_EMAIL@yourdomain.com OR deliveredto:YOUR_WORK_EMAIL@yourdomain.com OR from:YOUR_WORK_EMAIL@yourdomain.com)",
+                                                         "receivedAfter":  "={{ $now.minus({ days: 3 }) }}"
+                                                     }
+                                     },
+                      "name":  "Get Priority Emails",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       816,
+                                       2576
+                                   ],
+                      "id":  "2b1375d4-0146-443d-8430-9ce981ee9fc8",
+                      "webhookId":  "e0c8dbba-c436-4024-b39c-4ad78e2543c1",
+                      "credentials":  {
+                                          "gmailOAuth2":  {
+                                                              "id":  "YOUR_CREDENTIAL_ID",
+                                                              "name":  "Your Name\u0027s Work Gmail"
+                                                          }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "filters":  {
+                                                         "assignee":  "YOUR_ASANA_ASSIGNEE_GID",
+                                                         "workspace":  "YOUR_ASANA_WORKSPACE_GID",
+                                                         "modified_since":  "={{ $now.minus({days: 3}).toISO() }}"
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.asana",
+                      "typeVersion":  1,
+                      "position":  [
+                                       816,
+                                       1424
+                                   ],
+                      "id":  "7a3277d6-f8a3-47f6-908b-9eb50b0fe915",
+                      "name":  "Get Asana Tasks",
+                      "credentials":  {
+                                          "asanaApi":  {
+                                                           "id":  "YOUR_CREDENTIAL_ID",
+                                                           "name":  "Asana account"
+                                                       }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// DAILY MORNING SUMMARY - Aggregate With Intelligence\n// Adds: (1) relative dates for emails + tasks, (2) quick links at bottom for emails/tasks/calendar events\n// Keeps: recurring events via nextOccurrence, less strict inbox, dedupe + “mention once”, no * or # bullets.\n\nconst TZ = \u0027YOUR_TIMEZONE\u0027;\n\n// ------------------------- TIME HELPERS -------------------------\nfunction fmtDateLabel(date) {\n\treturn new Intl.DateTimeFormat(\u0027en-US\u0027, {\n\t\ttimeZone: TZ,\n\t\tweekday: \u0027long\u0027,\n\t\tyear: \u0027numeric\u0027,\n\t\tmonth: \u0027long\u0027,\n\t\tday: \u00272-digit\u0027,\n\t}).format(date);\n}\n\nfunction fmtTomorrowLabel(date) {\n\treturn new Intl.DateTimeFormat(\u0027en-US\u0027, {\n\t\ttimeZone: TZ,\n\t\tweekday: \u0027long\u0027,\n\t\tmonth: \u0027long\u0027,\n\t\tday: \u0027numeric\u0027,\n\t}).format(date);\n}\n\nfunction ymdInTZ(date) {\n\treturn new Intl.DateTimeFormat(\u0027en-CA\u0027, {\n\t\ttimeZone: TZ,\n\t\tyear: \u0027numeric\u0027,\n\t\tmonth: \u00272-digit\u0027,\n\t\tday: \u00272-digit\u0027,\n\t}).format(date); // YYYY-MM-DD\n}\n\nfunction timeInTZ(date) {\n\treturn new Intl.DateTimeFormat(\u0027en-US\u0027, {\n\t\ttimeZone: TZ,\n\t\thour: \u00272-digit\u0027,\n\t\tminute: \u00272-digit\u0027,\n\t}).format(date);\n}\n\nfunction shortDateInTZ(date) {\n\treturn new Intl.DateTimeFormat(\u0027en-US\u0027, {\n\t\ttimeZone: TZ,\n\t\tmonth: \u0027short\u0027,\n\t\tday: \u0027numeric\u0027,\n\t}).format(date); // e.g., \"Feb 3\"\n}\n\nfunction daysAgoLabel(date) {\n\tif (!date || isNaN(date.getTime())) return \u0027\u0027;\n\tconst now = new Date();\n\tconst nowYMD = ymdInTZ(now);\n\tconst dYMD = ymdInTZ(date);\n\n\tif (dYMD === nowYMD) return \u0027Today\u0027;\n\n\t// Compute day diff by comparing UTC midnights of TZ day keys\n\tconst [ny, nm, nd] = nowYMD.split(\u0027-\u0027).map(Number);\n\tconst [dy, dm, dd] = dYMD.split(\u0027-\u0027).map(Number);\n\tconst nowMid = Date.UTC(ny, nm - 1, nd);\n\tconst dMid = Date.UTC(dy, dm - 1, dd);\n\tconst diffDays = Math.round((nowMid - dMid) / 86400000);\n\n\tif (diffDays === 1) return \u0027Yesterday\u0027;\n\tif (diffDays \u003e 1) return `${diffDays} days ago`;\n\treturn \u0027Upcoming\u0027;\n}\n\nconst now = new Date();\nconst todayLabel = fmtDateLabel(now);\n\nconst tomorrow = new Date(now);\ntomorrow.setDate(tomorrow.getDate() + 1);\n\nconst tomorrowLabel = fmtTomorrowLabel(tomorrow);\nconst todayStr = ymdInTZ(now);\nconst tomorrowStr = ymdInTZ(tomorrow);\n\nconst weekEnd = new Date(now);\nweekEnd.setDate(weekEnd.getDate() + 7);\nconst weekEndStr = ymdInTZ(weekEnd);\n\n\n// ------------------------- SAFE GET -------------------------\nconst safeGet = (nodeName) =\u003e {\n\ttry {\n\t\tconst node = $(nodeName);\n\t\treturn node \u0026\u0026 node.isExecuted ? node.all() : [];\n\t} catch (e) {\n\t\treturn [];\n\t}\n};\n\n// IMPORTANT: Node names must match your workflow exactly.\nconst data = {\n\tworkCalendar: safeGet(\u0027Get Work Calendar\u0027),\n\tpersonalCalendar: safeGet(\u0027Get Personal Calendar\u0027),\n\tfamilyCalendar: safeGet(\u0027Get Family Calendar\u0027),\n\tmeetingNotes: safeGet(\u0027Get Meeting Notes\u0027),\n\temails: safeGet(\u0027Get Priority Emails\u0027),\n\ttasks: safeGet(\u0027Get Asana Tasks\u0027),\n\tlearningContext: safeGet(\u0027Get Delegation Learning Context\u0027),\n};\n\n// ------------------------- CALENDAR PROCESSING -------------------------\nfunction parseEventStart(event) {\n\tconst raw =\n\t\tevent.nextOccurrence ||\n\t\tevent.start?.dateTime ||\n\t\tevent.start?.date ||\n\t\tevent.startTime ||\n\t\tevent.start;\n\n\tif (!raw) return null;\n\n\tif (typeof raw === \u0027string\u0027 \u0026\u0026 /^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) {\n\t\treturn new Date(`${raw}T09:00:00`);\n\t}\n\n\tconst d = new Date(raw);\n\treturn isNaN(d.getTime()) ? null : d;\n}\n\nfunction parseEventEnd(event) {\n\tconst raw =\n\t\tevent.end?.dateTime ||\n\t\tevent.end?.date ||\n\t\tevent.endTime ||\n\t\tevent.end;\n\n\tif (!raw) return null;\n\n\tif (typeof raw === \u0027string\u0027 \u0026\u0026 /^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) {\n\t\treturn new Date(`${raw}T10:00:00`);\n\t}\n\n\tconst d = new Date(raw);\n\treturn isNaN(d.getTime()) ? null : d;\n}\n\nfunction processCalendar(calendarData, label) {\n\tif (!calendarData || calendarData.length === 0) return { today: [], tomorrow: [], upcoming: [] };\n\tconst root = calendarData[0]?.json ?? {};\n\tconst items = root.items || root.events || root.data || calendarData.map(x =\u003e x.json);\n\tif (!Array.isArray(items)) return { today: [], tomorrow: [], upcoming: [] };\n\n\tconst todayEvents = [];\n\tconst tomorrowEvents = [];\n\tconst upcomingEvents = [];\n\n\tfor (const event of items) {\n\t\tconst start = parseEventStart(event);\n\t\tif (!start) continue;\n\n\t\tconst end = parseEventEnd(event) || start;\n\t\tconst eventDateStr = ymdInTZ(start);\n\n\t\tconst formatted = {\n\t\t\tlabel,\n\t\t\tid: event.id || \u0027\u0027,\n\t\t\thtmlLink: event.htmlLink || \u0027\u0027,\n\t\t\ttitle: event.summary || event.title || \u0027(No title)\u0027,\n\t\t\ttime: timeInTZ(start),\n\t\t\tstartISO: start.toISOString(),\n\t\t\tendISO: end.toISOString(),\n\t\t\tlocation: event.location || \u0027\u0027,\n\t\t\tdescription: event.description || \u0027\u0027,\n\t\t\tisRecurring: !!event.nextOccurrence || !!event.recurrence,\n\t\t};\n\n\t\tif (eventDateStr === todayStr) todayEvents.push(formatted);\n\t\tif (eventDateStr === tomorrowStr) tomorrowEvents.push(formatted);\n\t\tif (eventDateStr \u003e tomorrowStr \u0026\u0026 eventDateStr \u003c= weekEndStr) upcomingEvents.push(formatted);\n\t}\n\n\tconst sorter = (a, b) =\u003e new Date(a.startISO).getTime() - new Date(b.startISO).getTime();\n\ttodayEvents.sort(sorter);\n\ttomorrowEvents.sort(sorter);\n\tupcomingEvents.sort(sorter);\n\n\treturn { today: todayEvents, tomorrow: tomorrowEvents, upcoming: upcomingEvents };\n}\n\nconst work = processCalendar(data.workCalendar, \u0027WORK\u0027);\nconst personal = processCalendar(data.personalCalendar, \u0027PERSONAL\u0027);\nconst family = processCalendar(data.familyCalendar, \u0027FAMILY\u0027);\n\nconst allToday = [...work.today, ...personal.today, ...family.today].sort(\n\t(a, b) =\u003e new Date(a.startISO) - new Date(b.startISO),\n);\n\nconst allTomorrow = [...work.tomorrow, ...personal.tomorrow, ...family.tomorrow].sort(\n\t(a, b) =\u003e new Date(a.startISO) - new Date(b.startISO),\n);\n\nconst allUpcoming = [...work.upcoming, ...personal.upcoming, ...family.upcoming].sort(\n\t(a, b) =\u003e new Date(a.startISO) - new Date(b.startISO),\n);\n\n// Early tomorrow commitments (before 9:00 AM local)\nfunction hourInTZ(iso) {\n\tconst d = new Date(iso);\n\tconst h = new Intl.DateTimeFormat(\u0027en-US\u0027, { timeZone: TZ, hour: \u00272-digit\u0027, hour12: false }).format(d);\n\treturn Number(h);\n}\nconst earlyTomorrow = allTomorrow.filter(e =\u003e hourInTZ(e.startISO) \u003c 9);\n\n// ------------------------- MEETING NOTES PROCESSING -------------------------\nfunction normalizeMeetingNotes(items) {\n\tconst notes = [];\n\tfor (const it of items || []) {\n\t\tconst j = it.json || {};\n\t\tconst subject = j.Subject || j.subject || j.title || \u0027(No subject)\u0027;\n\t\tconst snippet = j.snippet || j.Snippet || j.body || \u0027\u0027;\n\t\tnotes.push({\n\t\t\tsubject,\n\t\t\tsnippet: String(snippet || \u0027\u0027).replace(/\\s+/g, \u0027 \u0027).slice(0, 240),\n\t\t});\n\t}\n\treturn notes;\n}\nconst meetingNotes = normalizeMeetingNotes(data.meetingNotes);\n\n// ------------------------- ASANA TASKS PROCESSING (WITH DATES + LINKS) -------------------------\nfunction normalizeTasks(items) {\n\n\tconst tasks = [];\n\tfor (const it of items || []) {\n\t\tconst j = it.json || {};\n\t\tconst name = j.name || j.Name || j.title || \u0027\u0027;\n\t\tif (!name) continue;\n\n\t\tconst completed = j.completed ?? j.Completed ?? false;\n\t\tif (completed) continue;\n\n\t\t// Prefer modified_at for “when it surfaced”; fallback created_at; fallback due_on\n\t\tconst ts =\n\t\t\tj.modified_at ||\n\t\t\tj.modifiedAt ||\n\t\t\tj.created_at ||\n\t\t\tj.createdAt ||\n\t\t\tj.due_on ||\n\t\t\tj.dueOn ||\n\t\t\t\u0027\u0027;\n\n\t\tconst dt = ts ? new Date(ts) : null;\n\t\tconst when = dt \u0026\u0026 !isNaN(dt.getTime())\n\t\t\t? `${daysAgoLabel(dt)} (${shortDateInTZ(dt)})`\n\t\t\t: \u0027\u0027;\n\n\t\ttasks.push({\n\t\t\tname: String(name).trim(),\n\t\t\twhen,\n\t\t\tpermalink: j.permalink_url || j.permalinkUrl || \u0027\u0027,\n\t\t\tgid: j.gid || j.id || \u0027\u0027,\n\t\t});\n\t}\n\treturn tasks.filter(t =\u003e !/\\bdaily\\s*(morning\\s*)?summary\\b/i.test(String(t.name || \u0027\u0027)));\n}\nconst tasks = normalizeTasks(data.tasks);\n\n// ------------------------- EMAIL PROCESSING (ACTION + NOTABLE FYI) WITH DATES + LINKS -------------------------\nconst URGENT_KEYWORDS = [\n\t\u0027urgent\u0027,\u0027asap\u0027,\u0027emergency\u0027,\u0027immediately\u0027,\u0027critical\u0027,\u0027today only\u0027,\u0027problem\u0027,\u0027issue\u0027,\n\t\u0027not working\u0027,\u0027broken\u0027,\u0027failed\u0027,\u0027down\u0027,\u0027help\u0027,\u0027stuck\u0027,\u0027blocked\u0027,\"can\u0027t proceed\",\u0027can’t proceed\u0027,\n\t\u0027injured\u0027,\u0027safety\u0027,\u0027hazard\u0027,\u0027electrical fire\u0027,\u0027inspection failed\u0027,\u0027rejected\u0027\n];\n\nconst NOTABLE_KEYWORDS = [\n\t\u0027security alert\u0027,\u0027new sign-in\u0027,\u0027account recovery\u0027,\u0027verification code\u0027,\u0027your code\u0027,\n\t\u0027invoice\u0027,\u0027receipt\u0027,\u0027payment\u0027,\u0027billing\u0027,\u0027seat limit\u0027,\u0027subscription\u0027,\u0027will not renew\u0027,\u0027cancel\u0027,\n\t\u0027order\u0027,\u0027credit released\u0027,\u0027shipped\u0027,\u0027delivery\u0027,\u0027backorder\u0027,\u0027statement\u0027,\u0027transfer\u0027,\n\t\u0027voicemail\u0027,\u0027completed job alert\u0027,\u0027meeting summary\u0027,\u0027transcript\u0027\n];\n\nconst NEWSLETTER_HINTS = [\n\t\u0027newsletter\u0027,\u0027digest\u0027,\u0027mashup\u0027,\u0027advertisement\u0027,\u0027unsubscribe\u0027,\u0027playback\u0027,\u0027daily\u0027,\u0027weekly\u0027\n];\n\nconst REMINDER_KEYWORDS = [\n\t\u0027reminder\u0027,\u0027appointment\u0027,\u0027event reminder\u0027,\u0027calendar reminder\u0027,\u0027birthday\u0027,\u0027anniversary\u0027,\n\t\u0027family event\u0027,\u0027school event\u0027,\u0027doctor\u0027,\u0027dentist\u0027,\u0027rsvp\u0027,\u0027this weekend\u0027,\u0027tomorrow\u0027\n];\n\nfunction containsAny(haystack, needles) {\n\tconst h = String(haystack || \u0027\u0027).toLowerCase();\n\treturn needles.some(n =\u003e h.includes(String(n).toLowerCase()));\n}\n\nfunction parseFrom(fromRaw) {\n\tconst s = String(fromRaw || \u0027\u0027);\n\tconst emailMatch = s.match(/\u003c([^\u003e]+)\u003e/);\n\tconst email = emailMatch?.[1]?.trim() || (s.includes(\u0027@\u0027) ? s.trim() : \u0027\u0027);\n\tconst name = s.replace(/\u003c[^\u003e]+\u003e/, \u0027\u0027).replace(/\"/g, \u0027\u0027).trim() || email || s.trim();\n\treturn { name, email };\n}\n\nfunction isNewsletter(e) {\n\tconst subject = e.subject || \u0027\u0027;\n\tconst from = e.fromRaw || \u0027\u0027;\n\tconst snippet = e.snippet || \u0027\u0027;\n\treturn (\n\t\tcontainsAny(subject, NEWSLETTER_HINTS) ||\n\t\tcontainsAny(from, NEWSLETTER_HINTS) ||\n\t\tcontainsAny(snippet, [\u0027unsubscribe\u0027, \u0027advertisement\u0027])\n\t);\n}\n\nfunction gmailMessageLink(msgId) {\n\t// Works for most accounts; “all” view is generally safe\n\treturn msgId ? `https://mail.google.com/mail/u/0/#all/${msgId}` : \u0027\u0027;\n}\n\nfunction normalizeEmails(items) {\n\tconst emails = [];\n\tfor (const it of items || []) {\n\t\tconst j = it.json || {};\n\n\t\tconst id = j.id || j.Id || j.messageId || \u0027\u0027;\n\t\tconst threadId = j.threadId || j.ThreadId || \u0027\u0027;\n\t\tconst internalDate = j.internalDate || j.InternalDate || j.date || j.Date || \u0027\u0027;\n\n\t\t// Gmail internalDate is ms since epoch (string)\n\t\tlet dt = null;\n\t\tif (internalDate) {\n\t\t\tconst ms = /^\\d+$/.test(String(internalDate)) ? Number(internalDate) : Date.parse(internalDate);\n\t\t\tif (!isNaN(ms)) dt = new Date(ms);\n\t\t}\n\n\t\tconst fromRaw = j.From || j.from || \u0027\u0027;\n\t\tconst subject = j.Subject || j.subject || \u0027(No subject)\u0027;\n\t\tconst snippet = j.snippet || j.Snippet || \u0027\u0027;\n\n\t\tconst labels = Array.isArray(j.labels) ? j.labels.map(l =\u003e l.name || l.id).filter(Boolean) : [];\n\n\t\tconst { name, email } = parseFrom(fromRaw);\n\t\tconst when = dt \u0026\u0026 !isNaN(dt.getTime())\n\t\t\t? `${daysAgoLabel(dt)} (${shortDateInTZ(dt)})`\n\t\t\t: \u0027\u0027;\n\n\t\temails.push({\n\t\t\tid,\n\t\t\tthreadId,\n\t\t\tlink: gmailMessageLink(id),\n\t\t\tfromRaw,\n\t\t\tfromName: name,\n\t\t\tfromEmail: email,\n\t\t\tsubject: String(subject || \u0027\u0027).trim(),\n\t\t\tsnippet: String(snippet || \u0027\u0027).replace(/\\s+/g, \u0027 \u0027).slice(0, 240),\n\t\t\tlabels,\n\t\t\tdt,\n\t\t\twhen,\n\t\t});\n\t}\n\treturn emails;\n}\n\nfunction dedupeByFromAndSubject(emails) {\n\tconst seen = new Set();\n\tconst out = [];\n\tfor (const e of emails) {\n\t\tconst key = `${(e.fromEmail || e.fromName || \u0027\u0027).toLowerCase()}|${(e.subject || \u0027\u0027).toLowerCase()}`;\n\t\tif (seen.has(key)) continue;\n\t\tseen.add(key);\n\t\tout.push(e);\n\t}\n\treturn out;\n}\n\nfunction emailKey(e) {\n\treturn `${(e.fromEmail || e.fromName || \u0027\u0027).toLowerCase()}|${(e.subject || \u0027\u0027).toLowerCase()}`;\n}\n\nconst emailsAll = dedupeByFromAndSubject(normalizeEmails(data.emails));\nconst totalEmails = emailsAll.length;\n\nconst critical = [];\nconst urgent = [];\nconst notable = [];\nconst other = [];\n\nfor (const e of emailsAll) {\n\tconst fromLower = (e.fromRaw || \u0027\u0027).toLowerCase();\n\tconst combined = `${fromLower} ${(e.subject || \u0027\u0027).toLowerCase()} ${(e.snippet || \u0027\u0027).toLowerCase()}`;\n\n\tconst isRick = fromLower.includes(\u0027rick\u0027) \u0026\u0026 fromLower.includes(\u0027bayko\u0027);\n\tconst isUrgent = containsAny(combined, URGENT_KEYWORDS);\n\tconst isImportantLabel = (e.labels || []).some(l =\u003e String(l).toUpperCase() === \u0027IMPORTANT\u0027);\n\tconst isNotable = isImportantLabel || containsAny(combined, NOTABLE_KEYWORDS);\n\tconst isPersonalReminder = containsAny(combined, REMINDER_KEYWORDS);\n\tconst looksAction = isRick || isUrgent || containsAny(combined, [\u0027please\u0027, \u0027can you\u0027, \u0027confirm\u0027, \u0027need you\u0027, \u0027follow up\u0027, \u0027?\u0027]);\n\n\tconst newsletter = isNewsletter(e);\n\n\tif (isRick) {\n\t\tcritical.push({ ...e, reason: \u0027Rick Bayko\u0027 });\n\t} else if (isUrgent) {\n\t\turgent.push({ ...e, reason: \u0027Urgent keyword/issue\u0027 });\n\t} else if (isPersonalReminder \u0026\u0026 !newsletter) {\n\t\tnotable.push({ ...e, reason: \u0027Personal/non-work reminder (summary only)\u0027 });\n\t} else if (looksAction \u0026\u0026 !newsletter) {\n\t\tnotable.push({ ...e, reason: \u0027Likely needs follow-up\u0027 });\n\t} else if (isNotable \u0026\u0026 !newsletter) {\n\t\tnotable.push({ ...e, reason: \u0027Notable FYI/admin (billing/security/ops)\u0027 });\n\t} else {\n\t\tother.push(e);\n\t}\n}\n\nconst CAP_ACTION = 10;\nconst CAP_NOTABLE = 12;\n\nconst actionEmails = [...critical, ...urgent].slice(0, CAP_ACTION);\nconst actionKeys = new Set(actionEmails.map(emailKey));\nconst notableEmailsFiltered = notable.slice(0, CAP_NOTABLE).filter(e =\u003e !actionKeys.has(emailKey(e)));\n\nconst otherCount = Math.max(0, other.length);\nconst emailStatsLine = `${totalEmails} emails in scope (last 3 days) — ${actionEmails.length} action, ${notableEmailsFiltered.length} notable FYI, ${otherCount} other.`;\n\n// ------------------------- \"MENTION ONCE\" REGISTRY -------------------------\nconst mentioned = new Set();\nfunction markMention(key) { if (key) mentioned.add(String(key).toLowerCase()); }\nfunction alreadyMentioned(key) { return key ? mentioned.has(String(key).toLowerCase()) : false; }\n\n// ------------------------- PRIORITIES (TOP 3–5, MARK AS MENTIONED) -------------------------\nconst priorities = [];\n\n// Meeting note priority\nif (meetingNotes.length) {\n\tconst n = meetingNotes[0];\n\tconst key = `meeting:${n.subject}`;\n\tpriorities.push(`• Meeting follow-up: ${n.subject} — extract the action + next step.`);\n\tmarkMention(key);\n}\n\n// Top action emails\nfor (const e of actionEmails.slice(0, 3)) {\n\tconst key = `email:${emailKey(e)}`;\n\tif (!alreadyMentioned(key)) {\n\t\tconst who = e.fromName || e.fromEmail || \u0027Unknown\u0027;\n\t\tconst when = e.when ? ` — ${e.when}` : \u0027\u0027;\n\t\tpriorities.push(`• Email: ${who} — ${e.subject}${when}${e.reason ? ` (${e.reason})` : \u0027\u0027}.`);\n\t\tmarkMention(key);\n\t}\n}\n\n// One truly important admin FYI\nconst adminPick = notableEmailsFiltered.find(e =\u003e {\n\tconst s = `${e.subject} ${e.snippet}`.toLowerCase();\n\treturn s.includes(\u0027security\u0027) || s.includes(\u0027invoice\u0027) || s.includes(\u0027billing\u0027) || s.includes(\u0027account recovery\u0027) || s.includes(\u0027will not renew\u0027) || s.includes(\u0027seat limit\u0027);\n});\nif (adminPick) {\n\tconst key = `email:${emailKey(adminPick)}`;\n\tif (!alreadyMentioned(key)) {\n\t\tconst when = adminPick.when ? ` — ${adminPick.when}` : \u0027\u0027;\n\t\tpriorities.push(`• Admin: ${adminPick.subject}${when} — quick check/action if needed.`);\n\t\tmarkMention(key);\n\t}\n}\n\n// One top Asana task\nif (tasks.length) {\n\tconst t = tasks[0];\n\tconst key = `task:${t.name}`;\n\tconst when = t.when ? ` — ${t.when}` : \u0027\u0027;\n\tpriorities.push(`• Task: ${t.name}${when} — move it forward today.`);\n\tmarkMention(key);\n}\n\nconst prioritiesText = priorities.length ? priorities.slice(0, 5).join(\u0027\\n\u0027) : \u0027• None identified from today’s data.\u0027;\n\n// ------------------------- FILTER SECTIONS TO AVOID REPEATS -------------------------\nconst actionEmailsForSection = actionEmails.filter(e =\u003e !alreadyMentioned(`email:${emailKey(e)}`));\nconst notableEmailsForSection = notableEmailsFiltered.filter(e =\u003e !alreadyMentioned(`email:${emailKey(e)}`));\nconst tasksForSection = tasks.filter(t =\u003e !alreadyMentioned(`task:${t.name}`));\n\n// ------------------------- PROMPT BUILD (EMOJIS + BOLD HEADERS, NO * OR #) -------------------------\nfunction renderSchedule(events) {\n\tif (!events || events.length === 0) return \u0027Clear schedule\u0027;\n\treturn events\n\t\t.map(e =\u003e {\n\t\t\tconst recur = e.isRecurring ? \u0027 (recurring)\u0027 : \u0027\u0027;\n\t\t\tconst loc = e.location ? \u0027 — \u0027 + e.location : \u0027\u0027;\n\t\t\treturn `• ${e.time} [${e.label}] ${e.title}${recur}${loc}`;\n\t\t})\n\t\t.join(\u0027\\n\u0027);\n}\n\nfunction renderEmailLine(e) {\n\tconst when = e.when ? ` — ${e.when}` : \u0027\u0027;\n\treturn `• ${e.fromName || e.fromEmail}: ${e.subject}${when}`;\n}\n\nfunction renderTaskLine(t) {\n\tconst when = t.when ? ` — ${t.when}` : \u0027\u0027;\n\treturn `• ${t.name}${when}`;\n}\n\nfunction linkLine(text, url) {\n\treturn url ? `• ${text}: ${url}` : `• ${text}`;\n}\n\n// Links: collect from items actually shown (priorities + sections), plus today/tomorrow events\nfunction uniqueBy(arr, keyFn) {\n\tconst seen = new Set();\n\tconst out = [];\n\tfor (const x of arr) {\n\t\tconst k = keyFn(x);\n\t\tif (!k) continue;\n\t\tif (seen.has(k)) continue;\n\t\tseen.add(k);\n\t\tout.push(x);\n\t}\n\treturn out;\n}\n\nconst emailsForLinks = uniqueBy(\n\t[...actionEmails, ...notableEmailsFiltered],\n\te =\u003e e.id || e.link || emailKey(e)\n).slice(0, 15);\n\nconst tasksForLinks = uniqueBy(tasks, t =\u003e t.permalink || t.gid || t.name).slice(0, 15);\n\nconst eventsForLinks = uniqueBy(\n\t[...allToday, ...allTomorrow, ...allUpcoming].filter(e =\u003e e.htmlLink),\n\te =\u003e e.htmlLink\n).slice(0, 15);\n\nconst learningItem = (data.learningContext \u0026\u0026 data.learningContext[0] \u0026\u0026 data.learningContext[0].json) ? data.learningContext[0].json : {};\nconst learningContextText = String(\n\tlearningItem.learning_context ||\n\tlearningItem.learningContext ||\n\tlearningItem.text ||\n\t\u0027\u0027\n).trim();\n\nconst learningContextBlock = learningContextText\n\t? `LEARNING CONTEXT (recent Asana reassignment corrections; use as tie-breaker when unsure):\\n${learningContextText}\\n`\n\t: \u0027\u0027;\n\nconst scheduleTodayText = renderSchedule(allToday);\nconst scheduleTomorrowText = renderSchedule(allTomorrow);\n\nconst prompt = `You are Your Name\u0027s executive assistant. Write a DIRECT, SPECIFIC briefing.\n\nSTYLE RULES (CRITICAL):\n• Do NOT mention older Daily Summary tasks or “catch up on daily summaries”. Ignore any Asana tasks whose title contains \"Daily Summary\".\n- Emojis are allowed.\n- Do NOT use Markdown bold (no ). Use plain text + emojis only.\n- Use bullet character \"•\" for lists. DO NOT use \"*\" or \"#\".\n- Do not repeat the same item in multiple sections. Mention it in full once (usually in TOP PRIORITIES). If it would repeat, omit it or write \"Covered above\".\n- No generic advice like \"check your inbox\". You must reference the specific data provided.\n\nDATE: ${todayLabel}\n\n🌅 TODAY AT A GLANCE\n${renderSchedule(allToday)}\n\n🔮 TOMORROW (${tomorrowLabel})\n${renderSchedule(allTomorrow)}${earlyTomorrow.length ? `\\n\\n• Early start warning:\\n${earlyTomorrow.map(e =\u003e `• ${e.time} [${e.label}] ${e.title}`).join(\u0027\\n\u0027)}` : \u0027\u0027}\n\n📅 UPCOMING (NEXT 7 DAYS)\n${allUpcoming.length ? renderSchedule(allUpcoming) : \u0027• None\u0027}\n\n🎯 TOP PRIORITIES\n${prioritiesText}\n\n📧 EMAIL\nAction needed:\n${actionEmailsForSection.length ? actionEmailsForSection.map(renderEmailLine).join(\u0027\\n\u0027) : \u0027• None (covered above or none found)\u0027}\n\nNotable FYI/admin:\n${notableEmailsForSection.length ? notableEmailsForSection.slice(0, 8).map(renderEmailLine).join(\u0027\\n\u0027) : \u0027• None (covered above or none found)\u0027}\n\nInbox volume:\n• ${emailStatsLine}\n\n📝 MEETING FOLLOW-UPS\n${meetingNotes.length\n\t? meetingNotes.slice(0, 5).map(n =\u003e `• ${n.subject}: ${n.snippet}`).join(\u0027\\n\u0027)\n\t: \u0027• None\u0027}\n\n🔄 YOUR TASKS\n${tasksForSection.length\n\t? tasksForSection.slice(0, 10).map(renderTaskLine).join(\u0027\\n\u0027)\n\t: \u0027• None (covered above or none found)\u0027}\n\n🔗 QUICK LINKS\nEmails:\n${emailsForLinks.length\n\t? emailsForLinks.map(e =\u003e linkLine(`${e.fromName || e.fromEmail} — ${e.subject}${e.when ? ` (${e.when})` : \u0027\u0027}`, e.link)).join(\u0027\\n\u0027)\n\t: \u0027• None\u0027}\n\nTasks:\n${tasksForLinks.length\n\t? tasksForLinks.map(t =\u003e linkLine(`${t.name}${t.when ? ` (${t.when})` : \u0027\u0027}`, t.permalink)).join(\u0027\\n\u0027)\n\t: \u0027• None\u0027}\n\nCalendar events:\n${eventsForLinks.length\n\t? eventsForLinks.map(ev =\u003e linkLine(`[${ev.label}] ${ev.time} ${ev.title}`, ev.htmlLink)).join(\u0027\\n\u0027)\n\t: \u0027• None\u0027}\n\n💡 FOCUS BLOCK\n• Suggest one 90-minute block based on today’s schedule gaps and the top priorities above.\n\nWrite in second person (\"You have...\"). Use specific names and times.\n\nOUTPUT FORMAT (CRITICAL):\nReturn ONLY valid JSON (no markdown) with this shape:\n{\n  \"summary_bullets\": [\"\u003c3-5 bullets, no * or #, use plain text\u003e\"],\n  \"summary_full\": \"\u003cfull summary text; plain text only; use • bullets if needed; no markdown\u003e\",\n  \"delegation\": {\n    \"tasks\": [\n      {\n        \"title\": \"\u003ctask title\u003e\",\n        \"notes\": \"\u003ctask notes / context\u003e\",\n        \"assignee_email\": \"\u003cemployee email or empty if unknown\u003e\",\n        \"due_on\": \"\u003cYYYY-MM-DD or empty\u003e\",\n        \"confidence\": 0.0,\n        \"thread_id\": \"\u003cemail thread id if available or empty\u003e\",\n        \"reason\": \"\u003cwhy this person\u003e\"\n      }\n    ]\n  }\n}\n\n${learningContextBlock}\nDELEGATION RULES:\n- Only propose delegation based on EMAIL + MEETING FOLLOW-UPS content. Do NOT use Personal/Family calendar items as delegation sources.\n- Role baseline:\n  - billing/invoice/AR → TM2 or Kyra\n  - estimate/RFQ/scope → TM3\n  - site/crew/schedule/trades → JD\n  - if unknown/uncertain → leave assignee_email empty and explain in reason\n- Use ONLY these assignee_email values (do not invent new emails):\n  - YOUR_WORK_EMAIL@yourdomain.com (Owner)\n  - assistant@yourdomain.com (Shae)\n  - brianne@yourdomain.com (Brianne)\n  - chris@yourdomain.com (Chris)\n  - contact2@yourdomain.com (TM2)\n  - kyra@yourdomain.com (Kyra)\n  - nick@yourdomain.com (TM3)\n  - contact@yourdomain.com (JD / Team Member 1)\n- If you think \"JD\" should own it, use contact@yourdomain.com (NOT jd@...).\n- Default due_on to today if not stated in the source.\n- One task per email thread unless it clearly contains two distinct themes; if so, route for approval (assignee_email empty).\n- Non-work/personal reminder emails should be summarized for you but must NOT be delegated to employees.\n- Include a confidence score 0–1.0. Be conservative (prefer approval when unsure).\n`;\n\n// ------------------------- STATS -------------------------\nconst stats = {\n\ttodayEvents: allToday.length,\n\ttomorrowEvents: allTomorrow.length,\n\tearlyTomorrow: earlyTomorrow.length,\n\ttotalEmails,\n\tactionEmails: actionEmails.length,\n\tnotableEmails: notableEmailsFiltered.length,\n\totherEmails: otherCount,\n};\n\n// ------------------------- RETURN -------------------------\nreturn [\n\t{\n\t\tjson: {\n\t\t\tdate: todayLabel,\n\t\t\ttomorrowDate: tomorrowLabel,\n\t\t\tscheduleTodayText,\n\t\t\tscheduleTomorrowText,\n\t\t\tprompt,\n\t\t\tstats,\n\t\t},\n\t},\n];\n"
+                                     },
+                      "name":  "Aggregate With Intelligence",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1264,
+                                       1904
+                                   ],
+                      "id":  "dc02904c-dba2-40ef-855a-d486c7e058a6"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "YOUR_PERSONAL_EMAIL@gmail.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "YOUR_PERSONAL_EMAIL@gmail.com"
+                                                      },
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "timeMin":  "={{ $now.setZone(\u0027YOUR_TIMEZONE\u0027).startOf(\u0027day\u0027).toISO() }}",
+                                                         "timeMax":  "={{ $now.setZone(\u0027YOUR_TIMEZONE\u0027).plus({ days: 7 }).startOf(\u0027day\u0027).toISO() }}",
+                                                         "singleEvents":  true,
+                                                         "orderBy":  "startTime"
+                                                     }
+                                     },
+                      "name":  "Get Personal Calendar",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       816,
+                                       1808
+                                   ],
+                      "id":  "c3578ceb-7947-490d-b98e-91447c4fb8ee",
+                      "credentials":  {
+                                          "googleCalendarOAuth2Api":  {
+                                                                          "id":  "YOUR_CREDENTIAL_ID",
+                                                                          "name":  "Your Name\u0027s Personal Calendar"
+                                                                      }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "numberInputs":  8
+                                     },
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       1040,
+                                       1808
+                                   ],
+                      "id":  "aff04023-7941-4601-b348-4c26f6c4a84e",
+                      "name":  "Merge"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $json.prompt }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       1488,
+                                       1904
+                                   ],
+                      "id":  "8af014ef-5ddb-4fbc-a73c-00f40e40064f",
+                      "name":  "AI Agent"
+                  },
+                  {
+                      "parameters":  {
+                                         "modelName":  "models/gemini-2.5-pro",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1488,
+                                       2128
+                                   ],
+                      "id":  "c26aac47-f558-4a4b-8096-939bc48c2e39",
+                      "name":  "Google Gemini Chat Model",
+                      "credentials":  {
+                                          "googlePalmApi":  {
+                                                                "id":  "YOUR_CREDENTIAL_ID",
+                                                                "name":  "Gemini API"
+                                                            }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "sessionIdType":  "customKey",
+                                         "sessionKey":  "daily-morning-summary",
+                                         "contextWindowLength":  21
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       1616,
+                                       2128
+                                   ],
+                      "id":  "3bbc9af6-f4a4-4422-9837-9ac245b6bd53",
+                      "name":  "Simple Memory"
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "user",
+                                         "operation":  "getAll",
+                                         "workspace":  "YOUR_ASANA_WORKSPACE_GID"
+                                     },
+                      "type":  "n8n-nodes-base.asana",
+                      "typeVersion":  1,
+                      "position":  [
+                                       816,
+                                       2192
+                                   ],
+                      "id":  "716ec8f7-522c-4b5d-a5be-8e1bdf9f7ff2",
+                      "name":  "Get Asana Users",
+                      "credentials":  {
+                                          "asanaApi":  {
+                                                           "id":  "YOUR_CREDENTIAL_ID",
+                                                           "name":  "Asana account"
+                                                       }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "/**\n * Extract + Enforce Delegation Rules (v5)\n *\n * Key changes:\n * - Robust JSON parsing (never throws on invalid/empty AI output).\n * - NO approval emails (workflow path removed) — low-confidence tasks are still created and assigned to you (the owner).\n * - Delegated task notes include a link back to the source email (when thread_id is provided).\n *\n * Outputs:\n *  - date_ymd (YYYY-MM-DD, TZ YOUR_TIMEZONE)\n *  - summary_bullets (array)\n *  - summary_full (string)\n *  - auto_tasks (array)       // auto-assigned tasks\n *  - approval_tasks (array)   // review tasks assigned to you (the owner) (low confidence/unmapped/cap)\n *  - formattedNotes (string)  // base daily summary notes (delegation links appended later)\n */\n\nconst AUTO_CONF_THRESHOLD = 0.80;\nconst AUTO_CAP = 6;\n\nconst TZ = \u0027YOUR_TIMEZONE\u0027;\nconst OWNER_EMAIL = \u0027YOUR_WORK_EMAIL@yourdomain.com\u0027;\nconst OWNER_GID = \u0027YOUR_ASANA_ASSIGNEE_GID\u0027;\nconst AI_DELEGATION_PROJECT_GID = \u0027YOUR_ASANA_PROJECT_GID_1\u0027;\n\nfunction ymdInTZ(date) {\n\treturn new Intl.DateTimeFormat(\u0027en-CA\u0027, {\n\t\ttimeZone: TZ,\n\t\tyear: \u0027numeric\u0027,\n\t\tmonth: \u00272-digit\u0027,\n\t\tday: \u00272-digit\u0027,\n\t}).format(date); // YYYY-MM-DD\n}\nconst TODAY_YMD = ymdInTZ(new Date());\n\nfunction normStr(s) {\n\treturn String(s || \u0027\u0027).trim();\n}\nfunction clamp01(n) {\n\tconst x = Number(n);\n\tif (!Number.isFinite(x)) return 0;\n\treturn Math.max(0, Math.min(1, x));\n}\nfunction safeArray(a) {\n\treturn Array.isArray(a) ? a : [];\n}\n\n// ---------- safe node access ----------\nfunction safeGet(nodeName) {\n\ttry {\n\t\tconst n = $(nodeName);\n\t\treturn n \u0026\u0026 n.isExecuted ? n.all().map((x) =\u003e x.json) : [];\n\t} catch (e) {\n\t\treturn [];\n\t}\n}\n\n// ---------- fetch Asana users + email sources ----------\nconst asanaUsers = safeGet(\u0027Get Asana Users\u0027);\nconst priorityEmails = safeGet(\u0027Get Priority Emails\u0027);\nconst meetingEmails = safeGet(\u0027Get Meeting Notes\u0027);\n\n// ---------- email link index (threadId -\u003e {msgId, subject, from}) ----------\nfunction buildEmailThreadIndex(emailItems) {\n\tconst m = new Map();\n\tfor (const e of safeArray(emailItems)) {\n\t\tconst threadId = normStr(e.threadId || e.thread_id || e.ThreadId || \u0027\u0027);\n\t\tif (!threadId) continue;\n\n\t\tconst msgId = normStr(e.id || e.Id || e.messageId || e.message_id || \u0027\u0027);\n\t\tconst subject = normStr(e.Subject || e.subject || \u0027\u0027);\n\t\tconst from = normStr(e.From || e.from || \u0027\u0027);\n\n\t\t// Keep first seen mapping (good enough for opening the thread)\n\t\tif (!m.has(threadId)) {\n\t\t\tm.set(threadId, { msgId, subject, from });\n\t\t}\n\t}\n\treturn m;\n}\n\nconst threadIndex = buildEmailThreadIndex([...priorityEmails, ...meetingEmails]);\n\nfunction gmailMessageLink(idOrThread) {\n\tconst v = normStr(idOrThread);\n\treturn v ? `https://mail.google.com/mail/u/0/#all/${v}` : \u0027\u0027;\n}\n\nfunction resolveSourceEmail(threadId) {\n\tconst tid = normStr(threadId);\n\tif (!tid) return { link: \u0027\u0027, subject: \u0027\u0027, from: \u0027\u0027 };\n\n\tconst meta = threadIndex.get(tid);\n\tif (meta) {\n\t\tconst id = meta.msgId || tid;\n\t\treturn { link: gmailMessageLink(id), subject: meta.subject || \u0027\u0027, from: meta.from || \u0027\u0027 };\n\t}\n\n\t// Fallback: attempt to use thread id directly\n\treturn { link: gmailMessageLink(tid), subject: \u0027\u0027, from: \u0027\u0027 };\n}\n\n// ---------- directory + matching ----------\nfunction normName(s) {\n\treturn normStr(s)\n\t\t.toLowerCase()\n\t\t.replace(/\\s+/g, \u0027 \u0027)\n\t\t.replace(/[^\\p{L}\\p{N}\\s\\-\\.\u0027\"]/gu, \u0027\u0027)\n\t\t.trim();\n}\n\nconst TEAM_DIRECTORY = [\n\t{ email: \u0027YOUR_WORK_EMAIL@yourdomain.com\u0027, names: [\u0027Your Name\u0027, \u0027Owner\u0027] },\n\t{ email: \u0027assistant@yourdomain.com\u0027, names: [\u0027Shea Read\u0027, \u0027Shea\u0027] },\n\t{ email: \u0027brianne@yourdomain.com\u0027, names: [\u0027Brianne Roberts\u0027, \u0027Brianne\u0027] },\n\t{ email: \u0027chris@yourdomain.com\u0027, names: [\u0027Chris Jean-Louis\u0027, \u0027Chris\u0027] },\n\t{ email: \u0027contact@yourdomain.com\u0027, names: [\u0027Team Member 1\u0027, \u0027Team Member 1\u0027, \u0027Team Member 1\u0027, \u0027TM1\u0027, \u0027JD\u0027] },\n\t{ email: \u0027contact2@yourdomain.com\u0027, names: [\u0027Team Member 2\u0027, \u0027TM2\u0027] },\n\t{ email: \u0027kyra@yourdomain.com\u0027, names: [\u0027Kyra Jesso\u0027, \u0027Kyra\u0027] },\n\t{ email: \u0027nick@yourdomain.com\u0027, names: [\u0027TM3 Clarke\u0027, \u0027TM3\u0027] },\n];\n\nconst ALIAS_EMAIL_MAP = {\n\t\u0027jw@yourdomain.com\u0027: \u0027YOUR_WORK_EMAIL@yourdomain.com\u0027,\n\t// common JD shorthands\n\t\u0027jd@yourdomain.com\u0027: \u0027contact@yourdomain.com\u0027,\n\t\u0027jono@yourdomain.com\u0027: \u0027contact@yourdomain.com\u0027,\n\t\u0027johnathan.doucette@yourdomain.com\u0027: \u0027contact@yourdomain.com\u0027,\n\t\u0027contact@yourdomain.com\u0027: \u0027contact@yourdomain.com\u0027,\n\t// alternative spelling alias\n\t\u0027contact@yourdomain.com\u0027: \u0027YOUR_WORK_EMAIL@yourdomain.com\u0027,\n};\n\nfunction canonicalEmail(email) {\n\tconst e = normStr(email).toLowerCase();\n\tif (!e) return \u0027\u0027;\n\treturn ALIAS_EMAIL_MAP[e] || e;\n}\n\nfunction findUserGidByEmail(email) {\n\tconst e = canonicalEmail(email);\n\tif (!e) return \u0027\u0027;\n\n\tconst entry = TEAM_DIRECTORY.find((x) =\u003e x.email === e);\n\n\t// direct email match if Asana returns email (often it doesn\u0027t)\n\tconst direct = asanaUsers.find((u) =\u003e canonicalEmail(u.email) === e);\n\tif (direct) return normStr(direct.gid || direct.id);\n\n\tconst candidateNames = entry?.names || [];\n\tfor (const nm of candidateNames) {\n\t\tconst target = normName(nm);\n\n\t\t// exact\n\t\tconst exact = asanaUsers.find((u) =\u003e normName(u.name) === target);\n\t\tif (exact) return normStr(exact.gid || exact.id);\n\n\t\t// contains\n\t\tconst contains = asanaUsers.find((u) =\u003e {\n\t\t\tconst un = normName(u.name);\n\t\t\treturn un.includes(target) || target.includes(un);\n\t\t});\n\t\tif (contains) return normStr(contains.gid || contains.id);\n\t}\n\treturn \u0027\u0027;\n}\n\n// ---------- categorization ----------\nfunction categorizeFromText(text) {\n\tconst t = String(text || \u0027\u0027).toLowerCase();\n\n\tconst hasAny = (arr) =\u003e arr.some((k) =\u003e t.includes(k));\n\tconst hasWord = (w) =\u003e new RegExp(`\\\\b${w}\\\\b`, \u0027i\u0027).test(t);\n\n\t// billing / AR (avoid \"ar\" substring bugs like prepARe)\n\tif (\n\t\thasAny([\u0027invoice\u0027, \u0027billing\u0027, \u0027a/r\u0027, \u0027accounts receivable\u0027, \u0027payment\u0027, \u0027paid\u0027, \u0027statement\u0027, \u0027receipt\u0027, \u0027discrepancy\u0027]) ||\n\t\thasWord(\u0027ar\u0027)\n\t) return \u0027billing_ar\u0027;\n\n\tif (hasAny([\u0027estimate\u0027, \u0027rfq\u0027, \u0027request for quote\u0027, \u0027pricing\u0027, \u0027quote\u0027, \u0027scope\u0027, \u0027tender\u0027, \u0027bid\u0027, \u0027panel pricing\u0027])) return \u0027estimating_pricing\u0027;\n\n\tif (hasAny([\u0027site\u0027, \u0027crew\u0027, \u0027schedule\u0027, \u0027scheduling\u0027, \u0027trades\u0027, \u0027field\u0027, \u0027foreman\u0027, \u0027dispatch\u0027, \u0027jobsite\u0027, \u0027inspection\u0027, \u0027damage\u0027, \u0027deficiency\u0027])) return \u0027site_schedule_trades\u0027;\n\n\treturn \u0027unknown\u0027;\n}\n\n// ---------- robust parse AI Agent output ----------\nfunction stripFences(s) {\n\treturn normStr(s)\n\t\t.replace(/^```json\\s*/i, \u0027\u0027)\n\t\t.replace(/^```\\s*/i, \u0027\u0027)\n\t\t.replace(/```$/i, \u0027\u0027)\n\t\t.trim();\n}\n\nfunction getRawAgentText() {\n\tconst j = $json || {};\n\tlet t =\n\t\tj.text ??\n\t\tj.output_text ??\n\t\tj.output ??\n\t\tj.content?.parts?.[0]?.text ??\n\t\tj.response ??\n\t\t\u0027\u0027;\n\n\tif (Array.isArray(t)) t = t.join(\u0027\\n\u0027);\n\treturn normStr(t);\n}\n\nfunction safeParseAgentJSON(rawText) {\n\tconst cleaned = stripFences(rawText);\n\n\tif (!cleaned || cleaned.toLowerCase() === \u0027undefined\u0027) {\n\t\treturn { summary_bullets: [], summary_full: \u0027\u0027, delegation: { tasks: [] } };\n\t}\n\n\ttry { return JSON.parse(cleaned); } catch (e) {}\n\n\t// salvage: first {...} block\n\tconst start = cleaned.indexOf(\u0027{\u0027);\n\tconst end = cleaned.lastIndexOf(\u0027}\u0027);\n\tif (start !== -1 \u0026\u0026 end !== -1 \u0026\u0026 end \u003e start) {\n\t\ttry { return JSON.parse(cleaned.slice(start, end + 1)); } catch (e) {}\n\t}\n\n\treturn { summary_bullets: [], summary_full: cleaned, delegation: { tasks: [] } };\n}\n\nconst rawText = getRawAgentText();\nconst parsed = safeParseAgentJSON(rawText);\n\nconst summary_bullets = safeArray(parsed.summary_bullets).map(normStr).filter(Boolean).slice(0, 5);\nconst summary_full = normStr(parsed.summary_full || \u0027\u0027);\n\nconst rawTasks = safeArray(parsed.delegation?.tasks);\n\n// ---------- enforce delegation rules ----------\nlet autoCount = 0;\nconst auto_tasks = [];\nconst approval_tasks = [];\n\nfor (const t of rawTasks) {\n\tconst title = normStr(t.title || \u0027\u0027).slice(0, 200);\n\tif (!title) continue;\n\n\tconst notesBody = normStr(t.notes || \u0027\u0027);\n\tconst thread_id = normStr(t.thread_id || \u0027\u0027);\n\tconst reason = normStr(t.reason || \u0027\u0027);\n\tconst due_on = normStr(t.due_on || TODAY_YMD) || TODAY_YMD;\n\n\tconst confidence = clamp01(t.confidence);\n\n\tconst suggested_email = canonicalEmail(t.assignee_email || \u0027\u0027);\n\tconst suggested_gid = suggested_email ? findUserGidByEmail(suggested_email) : \u0027\u0027;\n\n\tconst category = normStr(t.category || \u0027\u0027) || categorizeFromText(`${title}\\n${notesBody}\\n${reason}`);\n\n\tconst approvalReasons = [];\n\tif (confidence \u003c AUTO_CONF_THRESHOLD) approvalReasons.push(`Confidence below ${AUTO_CONF_THRESHOLD.toFixed(2)}`);\n\tif (!suggested_email) approvalReasons.push(\u0027Missing assignee_email\u0027);\n\tif (suggested_email \u0026\u0026 !suggested_gid) approvalReasons.push(\u0027No matching Asana user mapping\u0027);\n\tif (autoCount \u003e= AUTO_CAP) approvalReasons.push(`Daily auto-assignment cap reached (${AUTO_CAP})`);\n\n\tconst canAuto = confidence \u003e= AUTO_CONF_THRESHOLD \u0026\u0026 suggested_gid \u0026\u0026 autoCount \u003c AUTO_CAP;\n\n\tconst bucket = canAuto ? \u0027auto\u0027 : \u0027approval\u0027;\n\tconst assigned_email = bucket === \u0027auto\u0027 ? suggested_email : OWNER_EMAIL;\n\tconst assigned_gid = bucket === \u0027auto\u0027 ? suggested_gid : OWNER_GID;\n\n\t// Source email link (if we can resolve)\n\tconst source = resolveSourceEmail(thread_id);\n\n\t// Build notes with learning markers + source link\n\tconst metaLines = [];\n\tmetaLines.push(\u0027AI_DELEGATION_BY_N8N\u0027);\n\tmetaLines.push(`Bucket: ${bucket}`);\n\tmetaLines.push(`Suggested assignee email: ${suggested_email || \u0027\u0027}`);\n\tmetaLines.push(`Assigned assignee email: ${assigned_email || \u0027\u0027}`);\n\tmetaLines.push(`Confidence: ${confidence}`);\n\tmetaLines.push(`Category: ${category || \u0027unknown\u0027}`);\n\tmetaLines.push(`Thread ID: ${thread_id || \u0027\u0027}`);\n\tif (source.link) metaLines.push(`Source email: ${source.link}`);\n\tif (reason) metaLines.push(`Reason: ${reason}`);\n\tif (bucket === \u0027approval\u0027) metaLines.push(`Approval reason: ${approvalReasons.join(\u0027; \u0027)}`);\n\n\tconst notes = (notesBody ? notesBody + \u0027\\n\\n\u0027 : \u0027\u0027) + metaLines.join(\u0027\\n\u0027);\n\n\tconst obj = {\n\t\ttitle,\n\t\tasana_title: bucket === \u0027approval\u0027 ? `🟡 ${title}` : title,\n\t\tnotes,\n\t\tdue_on,\n\t\tconfidence,\n\t\tthread_id,\n\t\treason,\n\t\tcategory,\n\t\tbucket,\n\t\tassignee_email: suggested_email,          // suggested owner (from AI)\n\t\tsuggested_assignee_gid: suggested_gid || null,\n\t\tassignee_gid: assigned_gid,              // actual Asana assignee gid\n\t\tassigned_assignee_email: assigned_email, // actual assignee email\n\t\tapproval_reason: bucket === \u0027approval\u0027 ? approvalReasons.join(\u0027; \u0027) : \u0027\u0027,\n\t\tsource_email_link: source.link || \u0027\u0027,\n\t\tsource_email_subject: source.subject || \u0027\u0027,\n\t\tsource_email_from: source.from || \u0027\u0027,\n\t};\n\n\tif (bucket === \u0027auto\u0027) {\n\t\tautoCount += 1;\n\t\tauto_tasks.push(obj);\n\t} else {\n\t\tapproval_tasks.push(obj);\n\t}\n}\n\n// ---------- build formattedNotes (base; links appended later) ----------\nconst lines = [];\n\nlines.push(`Daily Summary (AST) — ${TODAY_YMD}`);\nlines.push(\u0027\u0027);\nlines.push(\u0027Top bullets\u0027);\nif (summary_bullets.length) {\n\tfor (const b of summary_bullets) lines.push(`• ${b}`);\n} else {\n\tlines.push(\u0027• (No bullet summary provided by AI)\u0027);\n}\n\nlines.push(\u0027\u0027);\nlines.push(\u0027Full summary\u0027);\nlines.push(summary_full || \u0027(No full summary provided by AI)\u0027);\n\nlines.push(\u0027\u0027);\nlines.push(\u0027Delegation recap\u0027);\nlines.push(`Auto-assigned: ${auto_tasks.length}`);\nlines.push(`Needs review (assigned to you (the owner)): ${approval_tasks.length}`);\nlines.push(`Note: All delegated tasks are created in Asana project ${AI_DELEGATION_PROJECT_GID}.`);\n\nif (auto_tasks.length) {\n\tlines.push(\u0027\u0027);\n\tlines.push(\u0027Auto-assigned tasks\u0027);\n\tfor (const t of auto_tasks) {\n\t\tlines.push(`• ${t.title} → ${t.assignee_email || \u0027UNKNOWN\u0027} (due: ${t.due_on}) — ${Math.round(t.confidence * 100)}%`);\n\t}\n}\n\nif (approval_tasks.length) {\n\tlines.push(\u0027\u0027);\n\tlines.push(\u0027Review queue (created in Asana and assigned to you (the owner))\u0027);\n\tfor (const t of approval_tasks) {\n\t\tconst suggested = t.assignee_email || \u0027UNKNOWN\u0027;\n\t\tconst why = t.reason ? `Why: ${t.reason}` : \u0027\u0027;\n\t\tconst ar = t.approval_reason ? `Review reason: ${t.approval_reason}` : \u0027\u0027;\n\t\tconst extra = [why, ar].filter(Boolean).join(\u0027 | \u0027);\n\t\tlines.push(`• ${t.title} → suggested: ${suggested} (due: ${t.due_on}) — ${Math.round(t.confidence * 100)}%${extra ? \u0027 | \u0027 + extra : \u0027\u0027}`);\n\t}\n}\n\nlines.push(\u0027\u0027);\nlines.push(\u0027Delegated task links\u0027);\nlines.push(\u0027(Links will be appended after task creation.)\u0027);\n\nconst formattedNotes = lines.join(\u0027\\n\u0027);\n\nreturn [\n\t{\n\t\tjson: {\n\t\t\tdate_ymd: TODAY_YMD,\n\t\t\tsummary_bullets,\n\t\t\tsummary_full,\n\t\t\tauto_tasks,\n\t\t\tapproval_tasks,\n\t\t\tformattedNotes,\n\t\t},\n\t},\n];\n"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1840,
+                                       1904
+                                   ],
+                      "id":  "2c86b111-7d70-4fd9-9f80-642b5b5339c1",
+                      "name":  "Extract + Enforce Delegation Rules"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Takes delegation output and returns 1 item per delegated task.\n// Robust to either:\n// - { auto_tasks: [...], approval_tasks: [...] }\n// - { delegation: { tasks: [...] } }\n// - { tasks: [...] }\n\nfunction asArray(x) {\n  if (Array.isArray(x)) return x;\n  if (!x) return [];\n  return [x];\n}\n\nconst src = items[0]?.json || {};\nconst autoTasks = asArray(src.auto_tasks);\nconst approvalTasks = asArray(src.approval_tasks);\n\nlet combined = [];\nif (autoTasks.length || approvalTasks.length) {\n  combined = [...autoTasks.map(t =\u003e ({...t, bucket: t.bucket || \u0027auto\u0027})), ...approvalTasks.map(t =\u003e ({...t, bucket: t.bucket || \u0027approval\u0027}))];\n} else if (src.delegation \u0026\u0026 Array.isArray(src.delegation.tasks)) {\n  combined = src.delegation.tasks.map(t =\u003e ({...t, bucket: t.bucket || (t.confidence \u003e= 0.8 ? \u0027auto\u0027 : \u0027approval\u0027)}));\n} else if (Array.isArray(src.tasks)) {\n  combined = src.tasks.map(t =\u003e ({...t, bucket: t.bucket || (t.confidence \u003e= 0.8 ? \u0027auto\u0027 : \u0027approval\u0027)}));\n}\n\nif (!combined.length) {\n  return [{ json: { __no_delegations: true } }];\n}\n\nreturn combined.map((task) =\u003e ({ json: task }));\n"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2064,
+                                       1904
+                                   ],
+                      "id":  "97cd5c35-d918-45b7-aa6e-2ee27388c3de",
+                      "name":  "Prepare Delegation Task Items"
+                  },
+                  {
+                      "parameters":  {
+                                         "workspace":  "YOUR_ASANA_WORKSPACE_GID",
+                                         "name":  "={{ $json.asana_title || $json.title }}",
+                                         "otherProperties":  {
+                                                                 "assignee":  "={{ $json.assignee_gid }}",
+                                                                 "due_on":  "={{ $json.due_on }}",
+                                                                 "notes":  "={{ $json.notes }}",
+                                                                 "projects":  [
+                                                                                  "YOUR_ASANA_PROJECT_GID_1"
+                                                                              ]
+                                                             }
+                                     },
+                      "type":  "n8n-nodes-base.asana",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2512,
+                                       2000
+                                   ],
+                      "id":  "20d382fe-2db6-4f33-b20e-dc4fcabaeb00",
+                      "name":  "Create Delegated Asana Task",
+                      "credentials":  {
+                                          "asanaApi":  {
+                                                           "id":  "YOUR_CREDENTIAL_ID",
+                                                           "name":  "Asana account"
+                                                       }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "workspace":  "YOUR_ASANA_WORKSPACE_GID",
+                                         "name":  "=Daily Summary - {{ $now.toFormat(\u0027MMMM dd, yyyy\u0027) }}",
+                                         "otherProperties":  {
+                                                                 "assignee":  "YOUR_ASANA_ASSIGNEE_GID",
+                                                                 "due_on":  "={{ $now.toFormat(\u0027yyyy-MM-dd\u0027) }}",
+                                                                 "notes":  "={{ $json.finalNotes || $json.formattedNotes }}",
+                                                                 "projects":  [
+                                                                                  "YOUR_ASANA_PROJECT_GID_2"
+                                                                              ]
+                                                             }
+                                     },
+                      "type":  "n8n-nodes-base.asana",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2960,
+                                       1904
+                                   ],
+                      "id":  "6ddb1bee-8dd0-4b57-a4b2-7163e8dcfa11",
+                      "name":  "Create Daily Summary",
+                      "credentials":  {
+                                          "asanaApi":  {
+                                                           "id":  "YOUR_CREDENTIAL_ID",
+                                                           "name":  "Asana account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "boolean":  [
+                                                                            {
+                                                                                "value1":  "={{ $json.__no_delegations }}",
+                                                                                "operation":  "equal",
+                                                                                "value2":  true
+                                                                            }
+                                                                        ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2288,
+                                       1904
+                                   ],
+                      "id":  "0ba25eb1-d54b-4385-a03f-fb1b6f6dd382",
+                      "name":  "IF No Delegation Tasks?"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Build final Daily Summary notes when there are no delegated tasks.\n\nconst baseItem = $(\u0027Extract + Enforce Delegation Rules\u0027).first()?.json || {};\nconst base = String(baseItem.formattedNotes || \u0027\u0027).trim();\n\nconst agg = $(\u0027Aggregate With Intelligence\u0027).first()?.json || {};\nconst calBlock = `CALENDAR\nToday (${agg.dateLabel || \u0027today\u0027}):\n${agg.scheduleTodayText || \u0027• Clear schedule\u0027}\n\nTomorrow (${agg.tomorrowLabel || \u0027tomorrow\u0027}):\n${agg.scheduleTomorrowText || \u0027• Clear schedule\u0027}\n\n`;\n\nlet head = base;\nconst marker = \u0027Delegated task links\u0027;\nconst idx = base.lastIndexOf(marker);\nif (idx !== -1) head = base.slice(0, idx).trimEnd();\n\nconst linkSection = [\n  \u0027Delegated task links\u0027,\n  \u0027• None\u0027,\n].join(\u0027\\n\u0027);\n\nconst finalNotes = (head ? head + \u0027\\n\\n\u0027 : \u0027\u0027) + linkSection;\n\nreturn [{ json: { finalNotes } }];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2736,
+                                       1808
+                                   ],
+                      "id":  "7985bc47-f929-4106-a390-9342463fba49",
+                      "name":  "Build Daily Summary Notes (No Delegations)"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Build final Daily Summary notes with links to each delegated Asana task (auto + approval).\n// v2: Track failed task creations and display them separately\n\nconst baseItem = $(\u0027Extract + Enforce Delegation Rules\u0027).first()?.json || {};\nconst base = String(baseItem.formattedNotes || \u0027\u0027).trim();\n\nconst agg = $(\u0027Aggregate With Intelligence\u0027).first()?.json || {};\nconst calBlock = `CALENDAR\nToday (${agg.dateLabel || \u0027today\u0027}):\n${agg.scheduleTodayText || \u0027• Clear schedule\u0027}\n\nTomorrow (${agg.tomorrowLabel || \u0027tomorrow\u0027}):\n${agg.scheduleTomorrowText || \u0027• Clear schedule\u0027}\n\n`;\n\nconst prepared = (() =\u003e {\n  try {\n    const n = $(\u0027Prepare Delegation Task Items\u0027);\n    if (!n || !n.isExecuted) return [];\n    return n.all().map(x =\u003e x.json).filter(x =\u003e !x.__no_delegations);\n  } catch (e) {\n    return [];\n  }\n})();\n\nconst AI_DELEGATION_PROJECT_GID = \u0027YOUR_ASANA_PROJECT_GID_1\u0027;\n\nfunction extractTaskGid(obj) {\n  if (!obj || typeof obj !== \u0027object\u0027) return \u0027\u0027;\n  return String(\n    obj.gid ||\n    obj.id ||\n    obj.data?.gid ||\n    obj.data?.id ||\n    obj.task?.gid ||\n    obj.task?.id ||\n    \u0027\u0027\n  );\n}\n\nfunction extractPermalink(obj) {\n  if (!obj || typeof obj !== \u0027object\u0027) return \u0027\u0027;\n  return String(\n    obj.permalink_url ||\n    obj.permalinkUrl ||\n    obj.data?.permalink_url ||\n    obj.data?.permalinkUrl ||\n    \u0027\u0027\n  );\n}\n\nfunction buildUrl(obj) {\n  const permalink = extractPermalink(obj);\n  if (permalink) return permalink;\n  const gid = extractTaskGid(obj);\n  if (!gid) return \u0027\u0027;\n  // Works well for tasks in a known project:\n  return `https://app.asana.com/0/${AI_DELEGATION_PROJECT_GID}/${gid}`;\n}\n\n// items = outputs from Create Delegated Asana Task\nconst inItems = (typeof items !== \u0027undefined\u0027 \u0026\u0026 Array.isArray(items)) ? items : $input.all();\nconst created = inItems.map(i =\u003e i.json || {});\n\nconst links = [];\nfor (let i = 0; i \u003c prepared.length; i++) {\n  const p = prepared[i] || {};\n  const c = created[i] || {};\n  \n  // Check if task creation failed\n  const taskGid = extractTaskGid(c);\n  const failed = !taskGid \u0026\u0026 !c.error; // No GID and no explicit error means silent failure\n  const hasError = !!c.error;\n  const creationFailed = failed || hasError;\n  \n  links.push({\n    bucket: String(p.bucket || \u0027\u0027),\n    title: String(p.title || p.asana_title || \u0027Untitled\u0027),\n    suggested: String(p.assignee_email || \u0027\u0027),\n    assigned: String(p.assigned_assignee_email || \u0027\u0027),\n    confidence: (typeof p.confidence === \u0027number\u0027) ? p.confidence : Number(p.confidence) || 0,\n    url: buildUrl(c),\n    task_gid: taskGid,\n    failed: creationFailed,\n    error: c.error || (failed ? \u0027Task creation failed (no GID returned)\u0027 : \u0027\u0027)\n  });\n}\n\nconst successLinks = links.filter(x =\u003e !x.failed);\nconst failedLinks = links.filter(x =\u003e x.failed);\n\nconst auto = successLinks.filter(x =\u003e x.bucket === \u0027auto\u0027);\nconst approval = successLinks.filter(x =\u003e x.bucket === \u0027approval\u0027);\n\nconst linkLines = [];\nlinkLines.push(\u0027Delegated task links\u0027);\n\nif (!successLinks.length \u0026\u0026 !failedLinks.length) {\n  linkLines.push(\u0027• None\u0027);\n} else {\n  // Successful tasks\n  if (auto.length) {\n    linkLines.push(\u0027\u0027);\n    linkLines.push(\u0027Auto-assigned\u0027);\n    for (const t of auto) {\n      const who = t.assigned || t.suggested || \u0027UNKNOWN\u0027;\n      linkLines.push(`• ${t.title} → ${who} — ${t.url || \u0027(link unavailable)\u0027}`);\n    }\n  }\n  if (approval.length) {\n    linkLines.push(\u0027\u0027);\n    linkLines.push(\u0027Needs approval (assigned to you (the owner))\u0027);\n    for (const t of approval) {\n      const sugg = t.suggested || \u0027UNKNOWN\u0027;\n      linkLines.push(`• ${t.title} — suggested: ${sugg} — ${t.url || \u0027(link unavailable)\u0027}`);\n    }\n  }\n  \n  // Failed tasks\n  if (failedLinks.length) {\n    linkLines.push(\u0027\u0027);\n    linkLines.push(\u0027⚠️ Failed to create (manual action needed):\u0027);\n    for (const t of failedLinks) {\n      const who = t.assigned || t.suggested || \u0027UNKNOWN\u0027;\n      const errorMsg = t.error || \u0027Unknown error\u0027;\n      linkLines.push(`• ${t.title} → Intended for: ${who}`);\n      linkLines.push(`  Error: ${errorMsg}`);\n    }\n  }\n}\n\nlet head = base;\nconst marker = \u0027Delegated task links\u0027;\nconst idx = base.lastIndexOf(marker);\nif (idx !== -1) head = base.slice(0, idx).trimEnd();\n\nconst finalNotes = (head ? head + \u0027\\n\\n\u0027 : \u0027\u0027) + linkLines.join(\u0027\\n\u0027);\n\nreturn [{ json: { finalNotes, delegated_task_links: links, failed_task_count: failedLinks.length } }];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2736,
+                                       2000
+                                   ],
+                      "id":  "5730442d-d839-44bc-aa79-64347d451fcf",
+                      "name":  "Build Daily Summary Notes (With Links)"
+                  },
+                  {
+                      "parameters":  {
+                                         "source":  "url",
+                                         "workflowUrl":  "https://workflows.yourdomain.com/workflow/Bw1UBuI1vfLtzJ54p7L7c",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.executeWorkflow",
+                      "typeVersion":  1,
+                      "position":  [
+                                       816,
+                                       1232
+                                   ],
+                      "id":  "045a46fa-929a-46f2-86e3-8dd3f49fc563",
+                      "name":  "Get Delegation Learning Context",
+                      "continueOnFail":  true
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Schedule Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Get Meeting Notes",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Get Priority Emails",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Get Asana Tasks",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Get Work Calendar",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Get Family Calendar",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Get Personal Calendar",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Get Asana Users",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Get Delegation Learning Context",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Get Work Calendar":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Merge",
+                                                                       "type":  "main",
+                                                                       "index":  1
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Get Family Calendar":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Merge",
+                                                                         "type":  "main",
+                                                                         "index":  2
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Get Meeting Notes":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Merge",
+                                                                       "type":  "main",
+                                                                       "index":  3
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Get Priority Emails":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Merge",
+                                                                         "type":  "main",
+                                                                         "index":  4
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Get Asana Tasks":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Merge",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Aggregate With Intelligence":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "AI Agent",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Get Personal Calendar":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Merge",
+                                                                           "type":  "main",
+                                                                           "index":  6
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Merge":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Aggregate With Intelligence",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "AI Agent":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Extract + Enforce Delegation Rules",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "AI Agent",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Simple Memory":  {
+                                              "ai_memory":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "AI Agent",
+                                                                        "type":  "ai_memory",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                          },
+                        "Extract + Enforce Delegation Rules":  {
+                                                                   "main":  [
+                                                                                [
+                                                                                    {
+                                                                                        "node":  "Prepare Delegation Task Items",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    }
+                                                                                ]
+                                                                            ]
+                                                               },
+                        "Get Asana Users":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Merge",
+                                                                     "type":  "main",
+                                                                     "index":  5
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Prepare Delegation Task Items":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "IF No Delegation Tasks?",
+                                                                                   "type":  "main",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "IF No Delegation Tasks?":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Build Daily Summary Notes (No Delegations)",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ],
+                                                                     [
+                                                                         {
+                                                                             "node":  "Create Delegated Asana Task",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Create Delegated Asana Task":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Build Daily Summary Notes (With Links)",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Build Daily Summary Notes (No Delegations)":  {
+                                                                           "main":  [
+                                                                                        [
+                                                                                            {
+                                                                                                "node":  "Create Daily Summary",
+                                                                                                "type":  "main",
+                                                                                                "index":  0
+                                                                                            }
+                                                                                        ]
+                                                                                    ]
+                                                                       },
+                        "Build Daily Summary Notes (With Links)":  {
+                                                                       "main":  [
+                                                                                    [
+                                                                                        {
+                                                                                            "node":  "Create Daily Summary",
+                                                                                            "type":  "main",
+                                                                                            "index":  0
+                                                                                        }
+                                                                                    ]
+                                                                                ]
+                                                                   },
+                        "Get Delegation Learning Context":  {
+                                                                "main":  [
+                                                                             [
+                                                                                 {
+                                                                                     "node":  "Merge",
+                                                                                     "type":  "main",
+                                                                                     "index":  7
+                                                                                 }
+                                                                             ]
+                                                                         ]
+                                                            }
+                    },
+    "active":  true,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "availableInMCP":  false,
+                     "timeSavedMode":  "fixed",
+                     "callerPolicy":  "workflowsFromSameOwner",
+                     "errorWorkflow":  "ZwSJ23H4NIicDnvNDt0nB"
+                 },
+    "versionId":  "2835b7a1-1c0c-48fc-9640-74d876d637d1",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true,
+                 "instanceId":  "233fa39d85186bdd204bcaafc7d511ba4c0c21769eb328f4d37d7adfda4a02ee"
+             },
+    "id":  "Lvf5husyvkSUZUXyGoyL4",
+    "tags":  [
+                 {
+                     "updatedAt":  "2026-01-27T14:41:47.044Z",
+                     "createdAt":  "2026-01-27T14:41:47.044Z",
+                     "id":  "54SAaqDzArFbgbS4",
+                     "name":  "Your Assistant"
+                 }
+             ]
+}

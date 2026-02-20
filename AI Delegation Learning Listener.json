@@ -1,0 +1,158 @@
+{
+  "name": "AI Delegation - Learning Listener (Asana Reassignments)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 * * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        240
+      ],
+      "id": "eb233c8c-ecb2-44a3-86ad-0464b99728c4",
+      "name": "Schedule Trigger (Every 15 min)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compute modified_since based on lastScanAt in workflow static data.\n// This keeps polling light and makes the listener \"ready whenever tasks get reassigned\".\n\nconst sd = $getWorkflowStaticData('global');\nconst now = new Date();\n\nconst fallbackDays = 14;\nconst last = sd.lastScanAt ? new Date(sd.lastScanAt) : new Date(now.getTime() - fallbackDays * 24 * 60 * 60 * 1000);\n\nreturn [{\n  json: {\n    modified_since: last.toISOString(),\n    scan_started_at: now.toISOString(),\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        240
+      ],
+      "id": "3268ee64-3e2f-4a8e-b2f7-d0be789df468",
+      "name": "Compute Modified Since"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "filters": {
+          "project": "YOUR_ASANA_PROJECT_GID_1",
+          "modified_since": "={{ $json.modified_since }}"
+        }
+      },
+      "continueOnFail": true,
+      "type": "n8n-nodes-base.asana",
+      "typeVersion": 1,
+      "position": [
+        720,
+        240
+      ],
+      "id": "eebc1af4-fbd3-424f-9e22-000e2207e71b",
+      "name": "Get AI Delegation Tasks (Asana)",
+      "credentials": {
+        "asanaApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Asana account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Update Learning State\n * - Detects assignee changes on tasks created by AI delegation workflow.\n * - Stores routing hints and recent reassignments in workflow static data.\n *\n * Expected markers in task notes:\n *  - AI_DELEGATION_BY_N8N\n *  - Bucket: auto|approval\n *  - Suggested assignee email: ...\n *  - Category: ...\n */\n\nconst TZ = 'YOUR_TIMEZONE';\nconst OWNER_EMAIL = 'YOUR_WORK_EMAIL@yourdomain.com';\n\n// Canonical team directory for mapping Asana assignee \"name\" \u2192 email.\n// (Asana often does not expose user emails.)\nconst TEAM_DIRECTORY = [\n  { email: 'YOUR_WORK_EMAIL@yourdomain.com', names: ['Your Name', 'Owner', 'YN'] },\n  { email: 'assistant@yourdomain.com', names: ['Shea Read', 'Shea'] },\n  { email: 'brianne@yourdomain.com', names: ['Brianne Roberts', 'Brianne'] },\n  { email: 'chris@yourdomain.com', names: ['Chris Jean-Louis', 'Chris'] },\n  { email: 'jdoucette@yourdomain.com', names: ['Team Member 1', 'Team Member 1', 'Team Member 1', 'TM1', 'JD'] },\n  { email: 'contact2@yourdomain.com', names: ['Team Member 2', 'TM2'] },\n  { email: 'kyra@yourdomain.com', names: ['Kyra Jesso', 'Kyra'] },\n  { email: 'nick@yourdomain.com', names: ['TM3 Clarke', 'TM3'] },\n];\n\nfunction normStr(s) { return String(s || '').trim(); }\nfunction normName(s) {\n  return normStr(s).toLowerCase().replace(/\\s+/g, ' ').replace(/[^\\p{L}\\p{N}\\s\\-\\.'\"]/gu, '').trim();\n}\nfunction canonicalEmail(email) { return normStr(email).toLowerCase(); }\n\nfunction mapAssigneeToEmail(assignee) {\n  if (!assignee) return '';\n  const byEmail = canonicalEmail(assignee.email);\n  if (byEmail) return byEmail;\n\n  const nm = normName(assignee.name);\n  if (!nm) return '';\n\n  for (const entry of TEAM_DIRECTORY) {\n    for (const candidate of entry.names) {\n      const c = normName(candidate);\n      if (!c) continue;\n      if (nm === c || nm.includes(c) || c.includes(nm)) return entry.email;\n    }\n  }\n  return '';\n}\n\nfunction extractTaskGid(task) {\n  return normStr(task.gid || task.id);\n}\n\nfunction parseMeta(notes) {\n  const txt = String(notes || '');\n  const getLine = (label) => {\n    const re = new RegExp(`^${label}:\\\\s*(.*)$`, 'mi');\n    const m = txt.match(re);\n    return m ? m[1].trim() : '';\n  };\n\n  return {\n    isDelegated: txt.includes('AI_DELEGATION_BY_N8N'),\n    bucket: getLine('Bucket'),\n    category: getLine('Category'),\n    suggestedEmail: canonicalEmail(getLine('Suggested assignee email')),\n    confidence: getLine('Confidence'),\n    threadId: getLine('Thread ID'),\n    approvalReason: getLine('Approval reason'),\n  };\n}\n\nfunction nowIso() { return new Date().toISOString(); }\n\nconst sd = $getWorkflowStaticData('global');\nsd.taskState = sd.taskState || {};                 // { [taskGid]: { assigneeGid, assigneeEmail, lastSeenAt } }\nsd.routingHints = sd.routingHints || {};           // { [category]: { [email]: count } }\nsd.corrections = sd.corrections || {};             // { [category]: { [suggested_to_actual]: count } }\nsd.recentReassignments = sd.recentReassignments || []; // [{...}]\nsd.lastScanAt = sd.lastScanAt || null;\n\nconst scanMeta = (() => {\n  try { return $('Compute Modified Since').first()?.json || {}; } catch (e) { return {}; }\n})();\nconst scanStartedAt = normStr(scanMeta.scan_started_at) || nowIso();\n\nlet scanned = 0;\nlet relevant = 0;\nlet changes = 0;\n\nfor (const item of items) {\n  const task = item.json || {};\n  const taskGid = extractTaskGid(task);\n  if (!taskGid) continue;\n\n  scanned += 1;\n\n  const meta = parseMeta(task.notes || task.description || '');\n  if (!meta.isDelegated) continue;\n\n  relevant += 1;\n\n  const assigneeObj = task.assignee || null;\n  const currentAssigneeGid = normStr(assigneeObj?.gid || assigneeObj?.id || '');\n  const currentAssigneeEmail = mapAssigneeToEmail(assigneeObj);\n\n  const prev = sd.taskState[taskGid] || null;\n  const prevAssigneeGid = prev ? normStr(prev.assigneeGid) : '';\n  const prevAssigneeEmail = prev ? normStr(prev.assigneeEmail) : '';\n\n  // Initialize state if first time\n  if (!prev) {\n    sd.taskState[taskGid] = {\n      assigneeGid: currentAssigneeGid,\n      assigneeEmail: currentAssigneeEmail,\n      lastSeenAt: scanStartedAt,\n    };\n    continue;\n  }\n\n  // Detect reassignment\n  const changed = (currentAssigneeGid && prevAssigneeGid && currentAssigneeGid !== prevAssigneeGid)\n    || (!!currentAssigneeGid !== !!prevAssigneeGid);\n\n  if (changed) {\n    changes += 1;\n\n    const event = {\n      at: scanStartedAt,\n      taskGid,\n      taskName: normStr(task.name || task.title || ''),\n      bucket: meta.bucket || '',\n      category: meta.category || 'unknown',\n      suggestedEmail: meta.suggestedEmail || '',\n      fromAssigneeEmail: prevAssigneeEmail || '',\n      toAssigneeEmail: currentAssigneeEmail || '',\n      fromAssigneeGid: prevAssigneeGid || '',\n      toAssigneeGid: currentAssigneeGid || '',\n      threadId: meta.threadId || '',\n      approvalReason: meta.approvalReason || '',\n    };\n\n    sd.recentReassignments.push(event);\n    // keep last 100\n    if (sd.recentReassignments.length > 100) sd.recentReassignments = sd.recentReassignments.slice(-100);\n\n    // Update routing hints (only if toAssignee is a real team member and not Owner)\n    const cat = event.category || 'unknown';\n    const toEmail = event.toAssigneeEmail || '';\n    if (cat !== 'unknown' && toEmail && toEmail !== OWNER_EMAIL) {\n      sd.routingHints[cat] = sd.routingHints[cat] || {};\n      sd.routingHints[cat][toEmail] = (sd.routingHints[cat][toEmail] || 0) + 1;\n\n      // Track correction from suggested \u2192 actual when different\n      const sugg = event.suggestedEmail || '';\n      if (sugg && sugg !== toEmail) {\n        sd.corrections[cat] = sd.corrections[cat] || {};\n        const key = `${sugg} \u2192 ${toEmail}`;\n        sd.corrections[cat][key] = (sd.corrections[cat][key] || 0) + 1;\n      }\n    }\n\n    // Update state\n    sd.taskState[taskGid] = {\n      assigneeGid: currentAssigneeGid,\n      assigneeEmail: currentAssigneeEmail,\n      lastSeenAt: scanStartedAt,\n    };\n  } else {\n    // Still update lastSeenAt\n    sd.taskState[taskGid].lastSeenAt = scanStartedAt;\n  }\n}\n\n// Update last scan timestamp\nsd.lastScanAt = scanStartedAt;\n\nreturn [{\n  json: {\n    ok: true,\n    scanned,\n    relevant,\n    reassignmentsDetected: changes,\n    lastScanAt: sd.lastScanAt,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        240
+      ],
+      "id": "3487aa97-e36b-4eb9-a4e2-cad9e96c0f12",
+      "name": "Update Learning State"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        520
+      ],
+      "id": "42215c19-2a3b-45b5-97e9-ad1ae61fd0d9",
+      "name": "Execute Workflow Trigger (Get Learning Context)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get Learning Context Snapshot for the main workflow.\n// This node is meant to run via Execute Workflow node.\n\nconst sd = $getWorkflowStaticData('global');\nsd.routingHints = sd.routingHints || {};\nsd.corrections = sd.corrections || {};\nsd.recentReassignments = sd.recentReassignments || [];\nsd.lastScanAt = sd.lastScanAt || null;\n\nfunction topK(mapObj, k=3) {\n  const entries = Object.entries(mapObj || {}).map(([email, count]) => ({ email, count: Number(count) || 0 }));\n  entries.sort((a,b) => b.count - a.count);\n  return entries.slice(0, k);\n}\n\nconst lines = [];\nlines.push(`Last scan: ${sd.lastScanAt || 'unknown'}`);\n\n// Routing hints\nlines.push('');\nlines.push('Routing hints (category \u2192 most common actual assignees after reassignment)');\nfor (const [cat, assignees] of Object.entries(sd.routingHints)) {\n  const top = topK(assignees, 3);\n  if (!top.length) continue;\n  lines.push(`- ${cat}: ` + top.map(x => `${x.email} (${x.count})`).join(', '));\n}\nif (!Object.keys(sd.routingHints).length) {\n  lines.push('- (none yet)');\n}\n\n// Common corrections\nlines.push('');\nlines.push('Common corrections (suggested \u2192 reassigned)');\nfor (const [cat, corr] of Object.entries(sd.corrections)) {\n  const entries = Object.entries(corr || {}).map(([k,v]) => ({ k, count: Number(v)||0 }));\n  entries.sort((a,b)=>b.count-a.count);\n  const top = entries.slice(0, 5);\n  if (!top.length) continue;\n  lines.push(`- ${cat}: ` + top.map(x=>`${x.k} (${x.count})`).join(', '));\n}\nif (!Object.keys(sd.corrections).length) {\n  lines.push('- (none yet)');\n}\n\n// Recent reassignments\nlines.push('');\nlines.push('Recent reassignments (most recent last)');\nconst recent = sd.recentReassignments.slice(-15);\nif (!recent.length) {\n  lines.push('- (none yet)');\n} else {\n  for (const e of recent) {\n    const name = e.taskName || e.taskGid;\n    const from = e.fromAssigneeEmail || e.fromAssigneeGid || 'UNKNOWN';\n    const to = e.toAssigneeEmail || e.toAssigneeGid || 'UNKNOWN';\n    const cat = e.category || 'unknown';\n    const sugg = e.suggestedEmail ? ` | suggested: ${e.suggestedEmail}` : '';\n    lines.push(`- ${e.at}: \"${name}\" \u2014 ${from} \u2192 ${to} | ${cat}${sugg}`);\n  }\n}\n\nconst learning_context = lines.join('\\n');\n\nreturn [{\n  json: {\n    learning_context,\n    routingHints: sd.routingHints,\n    corrections: sd.corrections,\n    recentReassignments: recent,\n    lastScanAt: sd.lastScanAt,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        520
+      ],
+      "id": "4de04f33-6c8d-4b8e-ae73-ddcd78cbb186",
+      "name": "Get Learning Context Snapshot"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger (Every 15 min)": {
+      "main": [
+        [
+          {
+            "node": "Compute Modified Since",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Modified Since": {
+      "main": [
+        [
+          {
+            "node": "Get AI Delegation Tasks (Asana)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get AI Delegation Tasks (Asana)": {
+      "main": [
+        [
+          {
+            "node": "Update Learning State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow Trigger (Get Learning Context)": {
+      "main": [
+        [
+          {
+            "node": "Get Learning Context Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600
+  },
+  "versionId": "fd90862a-e139-48ac-9aee-95c2b6a888ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ef73da0f-1673-4538-93d5-9cdf6d8a9e30"
+  },
+  "id": "dR04fC4oUG6LO9rYdYeWR",
+  "tags": []
+}

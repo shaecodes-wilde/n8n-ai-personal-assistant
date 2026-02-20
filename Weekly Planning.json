@@ -1,0 +1,471 @@
+﻿{
+    "name":  "Weekly Planning - UPGRADED",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 0 18 * * 0"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "name":  "Sunday 6PM",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       200,
+                                       320
+                                   ],
+                      "id":  "8bd95fd3-7f5e-4b38-b91b-b71b5d27d3cd"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "YOUR_WORK_EMAIL@yourdomain.com"
+                                                      },
+                                         "options":  {
+                                                         "timeMin":  "={{ (() =\u003e { const now = $now.setZone(\u0027YOUR_TIMEZONE\u0027); const daysUntilMon = (8 - now.weekday) % 7; const nextMon = now.plus({ days: daysUntilMon }).startOf(\u0027day\u0027); return nextMon.toISO(); })() }}",
+                                                         "timeMax":  "={{ (() =\u003e { const now = $now.setZone(\u0027YOUR_TIMEZONE\u0027); const daysUntilMon = (8 - now.weekday) % 7; const nextMon = now.plus({ days: daysUntilMon }).startOf(\u0027day\u0027); return nextMon.plus({ days: 7 }).toISO(); })() }}"
+                                                     }
+                                     },
+                      "name":  "Get Work Calendar (Next Week)",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       420,
+                                       320
+                                   ],
+                      "id":  "a2f07c78-7b7e-4092-a637-97b2ece5ed2f",
+                      "credentials":  {
+                                          "googleCalendarOAuth2Api":  {
+                                                                          "id":  "YOUR_CREDENTIAL_ID",
+                                                                          "name":  "Work Calendar"
+                                                                      }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "YOUR_FAMILY_CALENDAR_ID@group.calendar.google.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "Family"
+                                                      },
+                                         "options":  {
+                                                         "timeMin":  "={{ (() =\u003e { const now = $now.setZone(\u0027YOUR_TIMEZONE\u0027); const daysUntilMon = (8 - now.weekday) % 7; const nextMon = now.plus({ days: daysUntilMon }).startOf(\u0027day\u0027); return nextMon.toISO(); })() }}",
+                                                         "timeMax":  "={{ (() =\u003e { const now = $now.setZone(\u0027YOUR_TIMEZONE\u0027); const daysUntilMon = (8 - now.weekday) % 7; const nextMon = now.plus({ days: daysUntilMon }).startOf(\u0027day\u0027); return nextMon.plus({ days: 7 }).toISO(); })() }}"
+                                                     }
+                                     },
+                      "name":  "Get Family Calendar (Next Week)",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       420,
+                                       520
+                                   ],
+                      "id":  "5749ffc4-7fee-4a7f-bfe1-724668ffe497",
+                      "credentials":  {
+                                          "googleCalendarOAuth2Api":  {
+                                                                          "id":  "YOUR_CREDENTIAL_ID",
+                                                                          "name":  "Your Name\u0027s Personal Calendar"
+                                                                      }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "filters":  {
+                                                         "q":  "(from:(otter.ai OR fireflies.ai OR fathom.video OR fathom OR tl;dv OR tactiq.io OR grain.com OR zoom.us OR meet.google.com) OR subject:(\"meeting notes\" OR \"meeting summary\" OR transcript OR \"action items\" OR \"meeting recap\" OR recording OR \"recap\")) newer_than:7d"
+                                                     }
+                                     },
+                      "name":  "Get Meeting Notes (Last 7d)",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       420,
+                                       -80
+                                   ],
+                      "id":  "f7bbd6b0-c4bf-42e3-ab62-4fd60466b981",
+                      "webhookId":  "8601569a-cbf0-4bac-a6eb-3e4a634c35d0",
+                      "credentials":  {
+                                          "gmailOAuth2":  {
+                                                              "id":  "YOUR_CREDENTIAL_ID",
+                                                              "name":  "Your Name\u0027s Work Gmail"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "filters":  {
+                                                         "q":  "newer_than:7d -in:spam -in:trash (category:primary OR category:updates OR category:personal) (to:YOUR_WORK_EMAIL@yourdomain.com OR cc:YOUR_WORK_EMAIL@yourdomain.com OR deliveredto:YOUR_WORK_EMAIL@yourdomain.com OR from:YOUR_WORK_EMAIL@yourdomain.com)",
+                                                         "receivedAfter":  "={{ $now.minus({ days: 7 }) }}"
+                                                     }
+                                     },
+                      "name":  "Get Priority Emails (Last 7d)",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       420,
+                                       -280
+                                   ],
+                      "id":  "1a1b3548-f5a4-4a0d-b496-3efb67a47133",
+                      "webhookId":  "e0c8dbba-c436-4024-b39c-4ad78e2543c1",
+                      "credentials":  {
+                                          "gmailOAuth2":  {
+                                                              "id":  "YOUR_CREDENTIAL_ID",
+                                                              "name":  "Your Name\u0027s Work Gmail"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "filters":  {
+                                                         "assignee":  "YOUR_ASANA_ASSIGNEE_GID",
+                                                         "workspace":  "YOUR_ASANA_WORKSPACE_GID",
+                                                         "modified_since":  "={{ $now.minus({days: 14}).toISO() }}"
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.asana",
+                      "typeVersion":  1,
+                      "position":  [
+                                       420,
+                                       120
+                                   ],
+                      "id":  "f4bff1c7-ae60-4678-9ce1-23e911e75d89",
+                      "name":  "Get Asana Tasks (Next Week)",
+                      "credentials":  {
+                                          "asanaApi":  {
+                                                           "id":  "YOUR_CREDENTIAL_ID",
+                                                           "name":  "Asana account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// YOUR COMPANY â€” WEEKLY PLANNING BRIEF (runs Sunday 6PM Atlantic)\n// UPGRADED: AI Agent pattern + past week incomplete items focus + theme identification\n\nconst luxon = require(\u0027luxon\u0027);\nconst { DateTime } = luxon;\n\nconst TZ = \u0027YOUR_TIMEZONE\u0027;\nconst now = $now.setZone(TZ);\n\n// --- CRITICAL DATE AWARENESS ---\nconst daysUntilMon = (8 - now.weekday) % 7;\nconst weekStart = now.plus({ days: daysUntilMon }).startOf(\u0027day\u0027);\nconst weekEnd = weekStart.plus({ days: 7 });\n\nconst weekStartISO = weekStart.toISODate();\nconst weekEndISO = weekEnd.toISODate();\nconst weekStartLabel = weekStart.toFormat(\u0027MMMM dd, yyyy\u0027);\n\n// Past week window (for incomplete items)\nconst pastWeekStart = now.minus({ days: 7 }).startOf(\u0027day\u0027);\nconst pastWeekEnd = now.endOf(\u0027day\u0027);\n\n// --- SAFE DATA RETRIEVAL ---\nconst safeItems = (inputIndex) =\u003e {\n  try {\n    const data = $input.all(inputIndex);\n    return Array.isArray(data) ? data.map(i =\u003e i.json ?? {}).filter(Boolean) : [];\n  } catch (e) {\n    return [];\n  }\n};\n\n// Merge inputs: 0=Asana, 1=Work, 2=Family, 3=Personal, 4=MeetingNotes, 5=PriorityEmails\nconst asanaTasks = safeItems(0);\nconst workEvents = safeItems(1);\nconst familyEvents = safeItems(2);\nconst personalEvents = safeItems(3);\nconst meetingNotes = safeItems(4);\nconst priorityEmails = safeItems(5);\n\n// --- NORMALIZERS ---\nconst normEvent = (e, label) =\u003e ({\n  source: label,\n  title: e.summary || e.title || e.name || \u0027(no title)\u0027,\n  start: e.start?.dateTime || e.start?.date || e.start || null,\n  end: e.end?.dateTime || e.end?.date || e.end || null,\n  location: e.location || null,\n  description: e.description || null,\n  htmlLink: e.htmlLink || null,\n});\n\nconst normEmail = (m) =\u003e {\n  const dt = m.internalDate ? new Date(Number(m.internalDate)) : null;\n  return {\n    from: m.from?.email || m.from || m.headers?.from || null,\n    subject: m.subject || m.headers?.subject || null,\n    date: dt ? dt.toISOString() : m.date || m.internalDate || null,\n    dateObj: dt,\n    snippet: m.snippet || null,\n    threadId: m.threadId || null,\n    id: m.id || null,\n  };\n};\n\n// --- UNIFIED NEXT-WEEK CALENDAR ---\nconst unifiedCalendar = [\n  ...workEvents.map(e =\u003e normEvent(e, \u0027WORK\u0027)),\n  ...personalEvents.map(e =\u003e normEvent(e, \u0027PERSONAL\u0027)),\n  ...familyEvents.map(e =\u003e normEvent(e, \u0027FAMILY\u0027)),\n];\n\n// --- CALENDAR CONFLICT DETECTION ---\nconst byDay = {};\nfor (const ev of unifiedCalendar) {\n  if (!ev.start) continue;\n  const dt = DateTime.fromISO(ev.start, { zone: TZ });\n  const dayKey = dt.toISODate();\n  byDay[dayKey] ||= [];\n  byDay[dayKey].push(ev);\n}\n\nconst conflicts = [];\nfor (const [day, events] of Object.entries(byDay)) {\n  const sorted = events\n    .filter(e =\u003e e.start \u0026\u0026 e.end)\n    .map(e =\u003e ({\n      ...e,\n      s: DateTime.fromISO(e.start, { zone: TZ }),\n      t: DateTime.fromISO(e.end, { zone: TZ }),\n    }))\n    .sort((a, b) =\u003e a.s.toMillis() - b.s.toMillis());\n\n  for (let i = 0; i \u003c sorted.length - 1; i++) {\n    const a = sorted[i];\n    const b = sorted[i + 1];\n    if (a.t \u003e b.s) {\n      conflicts.push({\n        day,\n        a: `${a.source}: ${a.title} (${a.s.toFormat(\u0027t\u0027)}â€“${a.t.toFormat(\u0027t\u0027)})`,\n        b: `${b.source}: ${b.title} (${b.s.toFormat(\u0027t\u0027)}â€“${b.t.toFormat(\u0027t\u0027)})`,\n      });\n    }\n  }\n}\n\n// --- INCOMPLETE ITEMS FROM PAST WEEK ---\n\n// Incomplete Asana tasks (modified in past 14 days but not completed)\nconst incompleteTasks = asanaTasks\n  .filter(t =\u003e {\n    const completed = t.completed ?? false;\n    if (completed) return false;\n    \n    // Check if modified in window\n    const modTs = t.modified_at || t.modifiedAt;\n    if (!modTs) return false;\n    \n    const modDt = DateTime.fromISO(modTs, { zone: TZ });\n    return modDt \u003e= pastWeekStart.minus({ days: 7 }) \u0026\u0026 modDt \u003c= pastWeekEnd;\n  })\n  .map(t =\u003e ({\n    name: t.name || \u0027(no name)\u0027,\n    modified: t.modified_at || t.modifiedAt || null,\n    permalink: t.permalink_url || null,\n  }))\n  .slice(0, 20);\n\n// Priority emails needing follow-up (last 7 days, heuristic: questions or urgent keywords)\nconst URGENT_KEYWORDS = [\n  \u0027urgent\u0027, \u0027asap\u0027, \u0027emergency\u0027, \u0027critical\u0027, \u0027inspection failed\u0027, \u0027rejected\u0027,\n  \u0027not working\u0027, \u0027broken\u0027, \u0027issue\u0027, \u0027problem\u0027, \u0027blocked\u0027, \"can\u0027t proceed\"\n];\n\nconst ACTION_KEYWORDS = [\n  \u0027please\u0027, \u0027can you\u0027, \u0027confirm\u0027, \u0027need you\u0027, \u0027follow up\u0027, \u0027following up\u0027, \u0027?\u0027\n];\n\nconst NOTABLE_KEYWORDS = [\n  \u0027security alert\u0027, \u0027new sign-in\u0027, \u0027account recovery\u0027, \u0027invoice\u0027, \u0027receipt\u0027,\n  \u0027payment\u0027, \u0027billing\u0027, \u0027statement\u0027, \u0027delivery\u0027, \u0027subscription\u0027, \u0027renew\u0027\n];\n\nconst REMINDER_KEYWORDS = [\n  \u0027reminder\u0027, \u0027appointment\u0027, \u0027event reminder\u0027, \u0027calendar reminder\u0027, \u0027birthday\u0027,\n  \u0027anniversary\u0027, \u0027family event\u0027, \u0027school event\u0027, \u0027doctor\u0027, \u0027dentist\u0027, \u0027rsvp\u0027,\n  \u0027this weekend\u0027, \u0027tomorrow\u0027\n];\n\nconst NEWSLETTER_HINTS = [\n  \u0027newsletter\u0027, \u0027digest\u0027, \u0027advertisement\u0027, \u0027unsubscribe\u0027, \u0027daily\u0027, \u0027weekly\u0027\n];\n\nconst containsAny = (text, list) =\u003e list.some(k =\u003e (text || \u0027\u0027).includes(k));\nconst isNewsletter = (text) =\u003e containsAny(text, NEWSLETTER_HINTS);\n\nconst emailsNeedingFollowup = priorityEmails\n  .map(normEmail)\n  .map(e =\u003e {\n    const combined = `${e.subject || \u0027\u0027} ${e.snippet || \u0027\u0027} ${e.from || \u0027\u0027}`.toLowerCase();\n    const hasUrgent = URGENT_KEYWORDS.some(k =\u003e combined.includes(k));\n    const hasAction = ACTION_KEYWORDS.some(k =\u003e combined.includes(k));\n    const hasReminder = REMINDER_KEYWORDS.some(k =\u003e combined.includes(k));\n    const hasNotable = NOTABLE_KEYWORDS.some(k =\u003e combined.includes(k));\n\n    let category = \u0027\u0027;\n    if (hasUrgent || hasAction) category = \u0027action\u0027;\n    else if (hasReminder) category = \u0027reminder\u0027;\n    else if (hasNotable) category = \u0027notable\u0027;\n\n    return {\n      ...e,\n      category,\n      newsletter: isNewsletter(combined),\n    };\n  })\n  .filter(e =\u003e {\n    if (!e.dateObj) return false;\n    const dt = DateTime.fromJSDate(e.dateObj, { zone: TZ });\n    if (dt \u003c pastWeekStart || dt \u003e pastWeekEnd) return false;\n    if (e.newsletter) return false;\n\n    return Boolean(e.category);\n  })\n  .map(e =\u003e ({\n    ...e,\n    category: e.category,\n  }))\n  .slice(0, 20);\n\n// Meeting commitments not yet addressed (from meeting notes)\nconst meetingCommitments = meetingNotes\n  .map(m =\u003e ({\n    subject: m.subject || m.headers?.subject || \u0027(no subject)\u0027,\n    snippet: (m.snippet || m.textPlain || \u0027\u0027).slice(0, 300),\n    from: m.from?.email || m.from || null,\n  }))\n  .slice(0, 10);\n\n// --- THEME IDENTIFICATION CONTEXT ---\n// Build context clues for AI to identify themes\n\nconst bigProjectClues = unifiedCalendar.filter(e =\u003e {\n  const title = (e.title || \u0027\u0027).toLowerCase();\n  return title.includes(\u0027design review\u0027) || \n         title.includes(\u0027planning session\u0027) ||\n         title.includes(\u0027strategy\u0027) ||\n         title.includes(\u0027bid\u0027) ||\n         title.includes(\u0027estimate\u0027);\n});\n\nconst teamCoordinationClues = unifiedCalendar.filter(e =\u003e {\n  const title = (e.title || \u0027\u0027).toLowerCase();\n  const desc = (e.description || \u0027\u0027).toLowerCase();\n  return title.includes(\u0027meeting\u0027) || \n         title.includes(\u0027sync\u0027) ||\n         title.includes(\u0027check-in\u0027) ||\n         desc.includes(\u0027team\u0027);\n});\n\nconst clientCommitmentClues = unifiedCalendar.filter(e =\u003e {\n  const title = (e.title || \u0027\u0027).toLowerCase();\n  return title.includes(\u0027client\u0027) ||\n         title.includes(\u0027site visit\u0027) ||\n         title.includes(\u0027inspection\u0027) ||\n         title.includes(\u0027delivery\u0027) ||\n         e.source === \u0027WORK\u0027;\n});\n\nconst personalFamilyClues = [...personalEvents, ...familyEvents].map(e =\u003e normEvent(e, e.source || \u0027PERSONAL\u0027));\n\n// --- ENHANCED PROMPT FOR AI AGENT ---\nconst prompt = `\nYou are the weekly planning assistant for Your Name (Your Company). Today is Sunday evening. Your task: create an executive weekly plan for the week starting ${weekStartLabel}.\n\nCRITICAL DATE AWARENESS:\n- Week start: ${weekStart.toISO()} (${weekStartISO})\n- Week end (exclusive): ${weekEnd.toISO()} (${weekEndISO})\n- Past week reviewed: ${pastWeekStart.toISODate()} to ${pastWeekEnd.toISODate()}\n- Timezone: ${TZ}\n\nCORE MISSION (Weekly Planning):\n1. Review what\u0027s incomplete from the past week (tasks, emails, meeting commitments)\n2. Look ahead at next week\u0027s calendar across WORK/PERSONAL/FAMILY\n3. Identify calendar conflicts and propose fixes\n4. Identify 4 key themes for the week:\n   - Big projects requiring focused time blocks (2-3 hours)\n   - Team coordination needs (who needs to meet with whom)\n   - Client/external commitments (deadlines, deliverables)\n   - Personal/family balance (potential work-life conflicts)\n5. Provide strategic recommendations WITHOUT creating delegation tasks\n\nYOUR COMPANY TEAM (for context):\nLeadership: Your Name (President), Team Member 1/JD (GM), Team Member 2 (Ops)\nEstimating/Programming: TM3 Clarke (Estimator/Control4), Chris Jean-Louis (Lead Tech)\nAdmin/PM: Kyra Snook (Admin/PM), Cohen Draper (Co-op)\nField: John Shields, Aidan Brintnell, JJ Keogan, Paul Inkpen, Thomas Keating, Liam MacPherson, Chase Roper, Jacob Slaunwhite, Hunter Kirk, Ryan Dupre, Clifford Power, Brianne Roberts\n\nDATA (JSON):\n\nNext Week Calendar (unified WORK/PERSONAL/FAMILY):\n${JSON.stringify(unifiedCalendar)}\n\nCalendar Conflicts (detected overlaps):\n${JSON.stringify(conflicts)}\n\nIncomplete Asana Tasks from Past 14 Days:\n${JSON.stringify(incompleteTasks)}\n\nEmails for Follow-up or Reminder Awareness (last 7 days):\n${JSON.stringify(emailsNeedingFollowup)}\n\nMeeting Commitments/Notes (last 7 days):\n${JSON.stringify(meetingCommitments)}\n\nTheme Context Clues:\n- Big project events: ${JSON.stringify(bigProjectClues.map(e =\u003e e.title))}\n- Team coordination events: ${JSON.stringify(teamCoordinationClues.map(e =\u003e e.title))}\n- Client commitment events: ${JSON.stringify(clientCommitmentClues.map(e =\u003e e.title))}\n- Personal/family events: ${JSON.stringify(personalFamilyClues.map(e =\u003e e.title))}\n\nOUTPUT FORMAT (Markdown - for Asana task notes):\n\n# Weekly Plan â€” Week of ${weekStartLabel}\n\n## Executive Summary\n(Top 3-5 insights: risks, opportunities, focus areas for the week)\n\n## Past Week Review\n### Incomplete Items Requiring Attention:\n- Tasks not completed: (list with links if available)\n- Emails needing follow-up or reminder awareness: (list with context)\n- Meeting commitments not addressed: (list with action needed)\n- Calendar conflicts to resolve: (list with proposed fixes)\n\n## Week-Ahead Calendar\n### Unified Schedule (WORK/PERSONAL/FAMILY):\n(Day-by-day breakdown with conflict warnings)\n\n### Calendar Conflicts \u0026 Fixes:\n(Specific conflicts identified with recommended resolutions)\n\n## Weekly Themes\n\n### 1. Big Projects Requiring Focused Time\n(Identify projects needing 2-3 hour uninterrupted blocks; suggest when to schedule them)\n\n### 2. Team Coordination Needs\n(Who needs to meet with whom; what decisions need to be made; suggest specific coordination activities)\n\n### 3. Client/External Commitments\n(Deadlines, deliverables, external dependencies; flag high-risk items)\n\n### 4. Personal/Family Balance\n(Identify potential work-life conflicts; suggest boundaries or schedule adjustments)\n\n## Strategic Recommendations\n(Top 3-5 actionable recommendations for you to maximize effectiveness this week)\n\n## Daily Focus Blocks\n(Suggest 1-2 hour focus blocks for each weekday based on calendar gaps and priorities)\n\nSTYLE RULES:\n- Use Markdown formatting (headers, bullets, bold for emphasis)\n- Be specific with names, times, and dates\n- Focus on \"why\" and strategic context, not just \"what\"\n- Provide actionable recommendations\n- No generic advice - reference specific data provided\n- Surface personal/non-work reminder emails in the weekly brief as awareness items (do not treat them as employee delegation items).\n- Do NOT create delegation tasks (this is strategic planning only)\n`.trim();\n\n// --- STATS ---\nconst stats = {\n  asanaTasks: asanaTasks.length,\n  workEvents: workEvents.length,\n  personalEvents: personalEvents.length,\n  familyEvents: familyEvents.length,\n  meetingNotes: meetingNotes.length,\n  priorityEmails: priorityEmails.length,\n  conflicts: conflicts.length,\n  incompleteTasks: incompleteTasks.length,\n  emailsNeedingFollowup: emailsNeedingFollowup.length,\n};\n\nreturn [{\n  json: {\n    weekStartISO,\n    weekEndISO,\n    weekStartLabel,\n    stats,\n    prompt,\n  },\n}];\n"
+                                     },
+                      "name":  "Aggregate Weekly Context",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       930,
+                                       320
+                                   ],
+                      "id":  "ca15de21-041b-49e4-bfeb-21d5da7127fc"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $json.prompt }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       1150,
+                                       320
+                                   ],
+                      "id":  "05fae1be-29e5-45b2-a9dd-07b1d29d6eb4",
+                      "name":  "AI Agent (Weekly Planning)"
+                  },
+                  {
+                      "parameters":  {
+                                         "modelName":  "models/gemini-2.5-pro",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1150,
+                                       540
+                                   ],
+                      "id":  "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
+                      "name":  "Google Gemini Chat Model",
+                      "credentials":  {
+                                          "googlePalmApi":  {
+                                                                "id":  "YOUR_CREDENTIAL_ID",
+                                                                "name":  "Gemini API"
+                                                            }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "sessionIdType":  "customKey",
+                                         "sessionKey":  "weekly-planning",
+                                         "contextWindowLength":  10
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       1278,
+                                       540
+                                   ],
+                      "id":  "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+                      "name":  "Simple Memory"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "create",
+                                         "workspace":  "YOUR_ASANA_WORKSPACE_GID",
+                                         "name":  "=Weekly Plan - Week of {{ $json.weekStartLabel }}",
+                                         "otherProperties":  {
+                                                                 "assignee":  "YOUR_ASANA_ASSIGNEE_GID",
+                                                                 "due_on":  "={{ $json.weekStartISO }}",
+                                                                 "notes":  "={{ $(\u0027AI Agent (Weekly Planning)\u0027).item.json.text || $(\u0027AI Agent (Weekly Planning)\u0027).item.json.output || $(\u0027AI Agent (Weekly Planning)\u0027).item.json.output_text }}"
+                                                             }
+                                     },
+                      "type":  "n8n-nodes-base.asana",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1370,
+                                       320
+                                   ],
+                      "id":  "eda8f958-b3e0-4425-b035-fff8625ed437",
+                      "name":  "Create Asana Task (Weekly Plan)",
+                      "credentials":  {
+                                          "asanaApi":  {
+                                                           "id":  "YOUR_CREDENTIAL_ID",
+                                                           "name":  "Asana account"
+                                                       }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "value":  "YOUR_PERSONAL_EMAIL@gmail.com",
+                                                          "mode":  "list",
+                                                          "cachedResultName":  "YOUR_PERSONAL_EMAIL@gmail.com"
+                                                      },
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "timeMin":  "={{ (() =\u003e { const now = $now.setZone(\u0027YOUR_TIMEZONE\u0027); const daysUntilMon = (8 - now.weekday) % 7; const nextMon = now.plus({ days: daysUntilMon }).startOf(\u0027day\u0027); return nextMon.toISO(); })() }}",
+                                                         "timeMax":  "={{ (() =\u003e { const now = $now.setZone(\u0027YOUR_TIMEZONE\u0027); const daysUntilMon = (8 - now.weekday) % 7; const nextMon = now.plus({ days: daysUntilMon }).startOf(\u0027day\u0027); return nextMon.plus({ days: 7 }).toISO(); })() }}"
+                                                     }
+                                     },
+                      "name":  "Get Personal Calendar (Next Week)",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       420,
+                                       720
+                                   ],
+                      "id":  "5e225564-dd07-45f5-9547-7d00ca401951",
+                      "credentials":  {
+                                          "googleCalendarOAuth2Api":  {
+                                                                          "id":  "YOUR_CREDENTIAL_ID",
+                                                                          "name":  "Your Name\u0027s Personal Calendar"
+                                                                      }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "numberInputs":  6
+                                     },
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       720,
+                                       320
+                                   ],
+                      "id":  "2e83ce52-8464-4b58-b074-f12c812fccfc",
+                      "name":  "Merge"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Sunday 6PM":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Get Asana Tasks (Next Week)",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            },
+                                                            {
+                                                                "node":  "Get Work Calendar (Next Week)",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            },
+                                                            {
+                                                                "node":  "Get Family Calendar (Next Week)",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            },
+                                                            {
+                                                                "node":  "Get Personal Calendar (Next Week)",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            },
+                                                            {
+                                                                "node":  "Get Meeting Notes (Last 7d)",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            },
+                                                            {
+                                                                "node":  "Get Priority Emails (Last 7d)",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Get Asana Tasks (Next Week)":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Merge",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Get Work Calendar (Next Week)":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Merge",
+                                                                                   "type":  "main",
+                                                                                   "index":  1
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "Get Family Calendar (Next Week)":  {
+                                                                "main":  [
+                                                                             [
+                                                                                 {
+                                                                                     "node":  "Merge",
+                                                                                     "type":  "main",
+                                                                                     "index":  2
+                                                                                 }
+                                                                             ]
+                                                                         ]
+                                                            },
+                        "Get Personal Calendar (Next Week)":  {
+                                                                  "main":  [
+                                                                               [
+                                                                                   {
+                                                                                       "node":  "Merge",
+                                                                                       "type":  "main",
+                                                                                       "index":  3
+                                                                                   }
+                                                                               ]
+                                                                           ]
+                                                              },
+                        "Get Meeting Notes (Last 7d)":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Merge",
+                                                                                 "type":  "main",
+                                                                                 "index":  4
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Get Priority Emails (Last 7d)":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Merge",
+                                                                                   "type":  "main",
+                                                                                   "index":  5
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "Merge":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Aggregate Weekly Context",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Aggregate Weekly Context":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "AI Agent (Weekly Planning)",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "AI Agent (Weekly Planning)":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Create Asana Task (Weekly Plan)",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "AI Agent (Weekly Planning)",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Simple Memory":  {
+                                              "ai_memory":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "AI Agent (Weekly Planning)",
+                                                                        "type":  "ai_memory",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                          }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "availableInMCP":  false,
+                     "timezone":  "YOUR_TIMEZONE"
+                 },
+    "versionId":  "a52ddfe6-1b14-41ff-b5dc-df72e3f847c0",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true,
+                 "instanceId":  "233fa39d85186bdd204bcaafc7d511ba4c0c21769eb328f4d37d7adfda4a02ee"
+             },
+    "id":  "LcOvLqOSNUp4i1kocMXMp",
+    "tags":  [
+                 {
+                     "updatedAt":  "2026-01-27T14:41:47.044Z",
+                     "createdAt":  "2026-01-27T14:41:47.044Z",
+                     "id":  "54SAaqDzArFbgbS4",
+                     "name":  "Your Assistant"
+                 }
+             ]
+}
